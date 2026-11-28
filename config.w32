@@ -34,6 +34,9 @@ if (PHP_EVENT != "no") {
 		CHECK_HEADER_ADD_INCLUDE("http.h", "CFLAGS_EVENT", configure_module_dirname + "\\classes.h") &&
 		CHECK_HEADER_ADD_INCLUDE("php_event.h", "CFLAGS_EVENT", configure_module_dirname)) {
 
+		/* static libevent >= 2.1 uses if_nametoindex() */
+		ADD_FLAG("LIBS_EVENT", "iphlpapi.lib");
+
 		ADD_EXTENSION_DEP("event", "sockets");
 		ADD_FLAG("CFLAGS_EVENT", "/D PHP_EVENT_SOCKETS=1");
 
