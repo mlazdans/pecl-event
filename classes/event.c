@@ -355,14 +355,16 @@ PHP_EVENT_METHOD(Event, set)
 	e = Z_EVENT_EVENT_OBJ_P(getThis());
 	PHP_EVENT_CHECK_EVENT_PTR(e);
 
+	/* Check the base first: event_pending() dereferences the event's base,
+	 * which is freed if EventBase::free() was called */
+	b = Z_EVENT_BASE_OBJ_P(zbase);
+	PHP_EVENT_ASSERT(b);
+	PHP_EVENT_CHECK_BASE_PTR(b);
+
 	if (php_event_is_pending(e->event)) {
 		php_error_docref(NULL, E_WARNING, "Can't modify pending event");
 		RETURN_FALSE;
 	}
-
-	b = Z_EVENT_BASE_OBJ_P(zbase);
-	PHP_EVENT_ASSERT(b);
-	PHP_EVENT_CHECK_BASE_PTR(b);
 
 	/* TODO: check if a signum bound to different event bases */
 
