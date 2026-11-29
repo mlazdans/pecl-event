@@ -54,6 +54,7 @@
     - Fixed a memory leak of EventHttpRequest objects that were never submitted to a connection (PHP 8 only).
     - Fixed configure on macOS/Homebrew: libevent is now found via pkg-config, and configure checks that libevent_openssl and PHP use the same OpenSSL, failing instead of producing an extension that crashes in the SSL classes.
     - configure now honours --with-openssl-dir.
+    - Discontinued support for PHP 5 and 7: PHP 8.1 or later is required. The sources moved from the php8/ subdirectory to the package root; use an older release for PHP 5 and 7.
     ]]></notes>
   <!-- }}} -->
   <!-- {{{ Contents -->
@@ -65,97 +66,35 @@
       <file role="doc" name="README.md" />
       <file role="src" name="config.m4" />
       <file role="src" name="config.w32" />
-      <dir name="php5">
-        <file role="src" name="php_event.c" />
-        <file role="src" name="php_event.h" />
-        <dir name="classes">
-          <file role="src" name="base.c" />
-          <file role="src" name="buffer.c" />
-          <file role="src" name="buffer_event.c" />
-          <file role="src" name="dns.c" />
-          <file role="src" name="event.c" />
-          <file role="src" name="event_config.c" />
-          <file role="src" name="event_util.c" />
-          <file role="src" name="http.c" />
-          <file role="src" name="http.h" />
-          <file role="src" name="http_connection.c" />
-          <file role="src" name="http_request.c" />
-          <file role="src" name="listener.c" />
-          <file role="src" name="ssl_context.h" />
-          <file role="src" name="ssl_context.c" />
-        </dir>
-        <dir name="src">
-          <file role="src" name="common.h" />
-          <file role="src" name="fe.c" />
-          <file role="src" name="fe.h" />
-          <file role="src" name="pe.c" />
-          <file role="src" name="priv.h" />
-          <file role="src" name="structs.h" />
-          <file role="src" name="util.c" />
-          <file role="src" name="util.h" />
-        </dir>
+      <file role="src" name="php_event.c" />
+      <file role="src" name="php_event.h" />
+      <file role="src" name="arginfo.h" />
+      <file role="src" name="php_event_arginfo.h" />
+      <file role="src" name="php_event.stub.php.in" />
+      <dir name="src">
+        <file role="src" name="common.h" />
+        <file role="src" name="fe.c" />
+        <file role="src" name="pe.c" />
+        <file role="src" name="priv.h" />
+        <file role="src" name="structs.h" />
+        <file role="src" name="util.c" />
+        <file role="src" name="util.h" />
       </dir>
-      <dir name="php7">
-        <file role="src" name="php_event.c" />
-        <file role="src" name="php_event.h" />
-        <dir name="classes">
-          <file role="src" name="base.c" />
-          <file role="src" name="buffer.c" />
-          <file role="src" name="buffer_event.c" />
-          <file role="src" name="dns.c" />
-          <file role="src" name="event.c" />
-          <file role="src" name="event_config.c" />
-          <file role="src" name="event_util.c" />
-          <file role="src" name="http.c" />
-          <file role="src" name="http.h" />
-          <file role="src" name="http_connection.c" />
-          <file role="src" name="http_request.c" />
-          <file role="src" name="listener.c" />
-          <file role="src" name="ssl_context.h" />
-          <file role="src" name="ssl_context.c" />
-        </dir>
-        <dir name="src">
-          <file role="src" name="common.h" />
-          <file role="src" name="fe.c" />
-          <file role="src" name="fe.h" />
-          <file role="src" name="pe.c" />
-          <file role="src" name="priv.h" />
-          <file role="src" name="structs.h" />
-          <file role="src" name="util.c" />
-          <file role="src" name="util.h" />
-        </dir>
-      </dir>
-      <dir name="php8">
-        <file role="src" name="php_event.c" />
-        <file role="src" name="php_event.h" />
-        <file role="src" name="arginfo.h" />
-        <file role="src" name="php_event_arginfo.h" />
-        <file role="src" name="php_event.stub.php.in" />
-        <dir name="src">
-          <file role="src" name="common.h" />
-          <file role="src" name="fe.c" />
-          <file role="src" name="pe.c" />
-          <file role="src" name="priv.h" />
-          <file role="src" name="structs.h" />
-          <file role="src" name="util.c" />
-          <file role="src" name="util.h" />
-        </dir>
-        <dir name="classes">
-          <file role="src" name="base.c" />
-          <file role="src" name="buffer.c" />
-          <file role="src" name="buffer_event.c" />
-          <file role="src" name="dns.c" />
-          <file role="src" name="event.c" />
-          <file role="src" name="event_config.c" />
-          <file role="src" name="event_util.c" />
-          <file role="src" name="http.c" />
-          <file role="src" name="http.h" />
-          <file role="src" name="http_connection.c" />
-          <file role="src" name="http_request.c" />
-          <file role="src" name="listener.c" />
-          <file role="src" name="ssl_context.c" />
-          <file role="src" name="ssl_context.h" />
-        </dir>
+      <dir name="classes">
+        <file role="src" name="base.c" />
+        <file role="src" name="buffer.c" />
+        <file role="src" name="buffer_event.c" />
+        <file role="src" name="dns.c" />
+        <file role="src" name="event.c" />
+        <file role="src" name="event_config.c" />
+        <file role="src" name="event_util.c" />
+        <file role="src" name="http.c" />
+        <file role="src" name="http.h" />
+        <file role="src" name="http_connection.c" />
+        <file role="src" name="http_request.c" />
+        <file role="src" name="listener.c" />
+        <file role="src" name="ssl_context.c" />
+        <file role="src" name="ssl_context.h" />
       </dir>
       <dir name="examples">
         <file role="doc" name="buffer_proxy.php" />
@@ -197,21 +136,9 @@
         <file role="test" name="11-gc-cycles.phpt" />
         <file role="test" name="12-serialization.phpt" />
         <file role="test" name="13-bevent-pair.phpt" />
-        <file role="test" name="14-php5-httpconn-error.phpt" />
-        <file role="test" name="15-php5-dnsbase-error.phpt" />
-        <file role="test" name="16-php5-http-error.phpt" />
-        <file role="test" name="17-event-settimer-error.phpt" />
-        <file role="test" name="18-timer-error.phpt" />
-        <file role="test" name="19-event-signal-error.phpt" />
-        <file role="test" name="20-bevent-error.phpt" />
         <file role="test" name="21-bevent-sslfilter.phpt" />
         <file role="test" name="21-bevent-sslsocket.phpt" />
-        <file role="test" name="22-php5-bevent-pair-error.phpt" />
-        <file role="test" name="23-php5-listener-error.phpt" />
-        <file role="test" name="24-php5-bevent-sslfilter-error.phpt" />
-        <file role="test" name="25-php5-bevent-sslsocket-error.phpt" />
         <file role="test" name="26-http-debug-info.phpt" />
-        <file role="test" name="27-event-util-create-socket.phpt" />
         <file role="test" name="27-event-util-create-socket_php8.phpt" />
         <file role="test" name="28-bevent-ssl.phpt" />
         <file role="test" name="28-bevent-ssl1.1.0.phpt" />
@@ -229,11 +156,9 @@
         <file role="test" name="54-event-config-set-flags.phpt" />
         <file role="test" name="61-issue.phpt" />
         <file role="test" name="61-issue_php_pre_8_2_0.phpt" />
-        <file role="test" name="69-issue-event-cb-failure_php7.phpt" />
         <file role="test" name="69-issue-event-cb-failure_php8.phpt" />
         <file role="test" name="69-issue-event-cb-failure_php_pre_8_2_0.phpt" />
         <file role="test" name="70-buffer-invalid-length.phpt" />
-        <file role="test" name="70-buffer-invalid-length_php7.phpt" />
         <file role="test" name="71-freed-native-state.phpt" />
         <file role="test" name="72-ssl-context-invalid-state.phpt" />
         <file role="test" name="73-http-request-absent-host-uri.phpt" />
@@ -245,7 +170,7 @@
   <dependencies>
     <required>
       <php>
-        <min>5.4.0</min>
+        <min>8.1.0</min>
       </php>
       <pearinstaller>
         <min>1.4.0a1</min>

@@ -48,62 +48,29 @@ if test "$PHP_EVENT_CORE" != "no"; then
 
   dnl {{{ Check for PHP version
   AC_MSG_CHECKING(PHP version)
-  if test -d $abs_srcdir/php7; then
-    dnl # only for PECL, not for PHP
-    export OLD_CPPFLAGS="$CPPFLAGS"
-    export CPPFLAGS="$CPPFLAGS $INCLUDES"
-    AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#include <php_version.h>]], [[
-    #if PHP_MAJOR_VERSION > 5
-    # error PHP > 5
-    #endif
-    ]])],[
-      PHP_EVENT_SUBDIR=php5
-      AC_MSG_RESULT([PHP 5.x])
-    ],[
-      AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#include <php_version.h>]], [[
-      #if PHP_MAJOR_VERSION > 7
-      # error PHP > 7
-      #endif
-      ]])],[
-        PHP_EVENT_SUBDIR=php7
-        AC_MSG_RESULT([PHP 7.x])
-      ],[
-        PHP_EVENT_SUBDIR=php8
-        AC_MSG_RESULT([PHP 8.x])
-      ])
-    ])
-    export CPPFLAGS="$OLD_CPPFLAGS"
-
-    PHP_ADD_BUILD_DIR($abs_builddir/$PHP_EVENT_SUBDIR, 1)
-    PHP_ADD_INCLUDE([$ext_srcdir/$PHP_EVENT_SUBDIR])
+  dnl use PHP_VERSION/php-config/PHP_VERSION_ID to check php version to support in-tree build
+  if test -n "$PHP_VERSION"; then
+    EVENT_PHP_VERSION="$PHP_VERSION"
   else
-    dnl use PHP_VERSION/php-config/PHP_VERSION_ID to check php version to support in-tree build
-    dnl this works for php7/8, not sure php5 is supported
-    if test -n "$PHP_VERSION"; then
-      EVENT_PHP_VERSION="$PHP_VERSION"
+    if test -n "$PHP_CONFIG"; then
+      EVENT_PHP_VERSION=`$PHP_CONFIG --version`
     else
-      if test -n "$PHP_CONFIG"; then
-        EVENT_PHP_VERSION=`$PHP_CONFIG --version`
-      else
-        EVENT_PHP_VERSION=""
-      fi
+      EVENT_PHP_VERSION=""
     fi
-
-    if test -n "$PHP_VERSION_ID"; then
-      EVENT_PHP_VERSION_ID="$PHP_VERSION_ID"
-    elif test -n "$EVENT_PHP_VERSION"; then
-      EVENT_PHP_VERSION_ID=`echo "${EVENT_PHP_VERSION}" | $AWK 'BEGIN { FS = "."; } { printf "%d", ([$]1 * 100 + [$]2) * 100 + [$]3;}'`
-    else
-      AC_MSG_ERROR([failed to detect PHP version, please report])
-    fi
-
-    AS_CASE([$EVENT_PHP_VERSION_ID],
-      [8*], [PHP_EVENT_SUBDIR=php8;AC_MSG_RESULT([PHP 8.x])],
-      [7*], [PHP_EVENT_SUBDIR=php7;AC_MSG_RESULT([PHP 7.x])],
-      [5*], [PHP_EVENT_SUBDIR=php5;AC_MSG_RESULT([PHP 5.x])],
-      [AC_MSG_ERROR([unknown php version $EVENT_PHP_VERSION_ID])]
-    )
   fi
+
+  if test -n "$PHP_VERSION_ID"; then
+    EVENT_PHP_VERSION_ID="$PHP_VERSION_ID"
+  elif test -n "$EVENT_PHP_VERSION"; then
+    EVENT_PHP_VERSION_ID=`echo "${EVENT_PHP_VERSION}" | $AWK 'BEGIN { FS = "."; } { printf "%d", ([$]1 * 100 + [$]2) * 100 + [$]3;}'`
+  else
+    AC_MSG_ERROR([failed to detect PHP version, please report])
+  fi
+
+  if test "$EVENT_PHP_VERSION_ID" -lt 80100; then
+    AC_MSG_ERROR([PHP 8.1 or later is required, found $EVENT_PHP_VERSION. Support for PHP 5 and 7 was discontinued, use an older release of the extension for those versions])
+  fi
+  AC_MSG_RESULT([$EVENT_PHP_VERSION])
   dnl }}}
 
   dnl {{{ --enable-event-debug
@@ -179,16 +146,16 @@ if test "$PHP_EVENT_CORE" != "no"; then
     AC_MSG_ERROR([event_free not found in event_core library, or the library is not installed])
   ])
 
-  event_src="$PHP_EVENT_SUBDIR/php_event.c \
-    $PHP_EVENT_SUBDIR/src/util.c \
-    $PHP_EVENT_SUBDIR/src/fe.c \
-    $PHP_EVENT_SUBDIR/src/pe.c \
-    $PHP_EVENT_SUBDIR/classes/event.c \
-    $PHP_EVENT_SUBDIR/classes/base.c \
-    $PHP_EVENT_SUBDIR/classes/event_config.c \
-    $PHP_EVENT_SUBDIR/classes/buffer_event.c \
-    $PHP_EVENT_SUBDIR/classes/buffer.c \
-    $PHP_EVENT_SUBDIR/classes/event_util.c"
+  event_src="php_event.c \
+    src/util.c \
+    src/fe.c \
+    src/pe.c \
+    classes/event.c \
+    classes/base.c \
+    classes/event_config.c \
+    classes/buffer_event.c \
+    classes/buffer.c \
+    classes/event_util.c"
   dnl }}}
 
   dnl {{{ --with-event-pthreads
@@ -214,11 +181,11 @@ if test "$PHP_EVENT_CORE" != "no"; then
     ])
 
     event_src="$event_src \
-      $PHP_EVENT_SUBDIR/classes/dns.c \
-      $PHP_EVENT_SUBDIR/classes/listener.c \
-      $PHP_EVENT_SUBDIR/classes/http.c \
-      $PHP_EVENT_SUBDIR/classes/http_request.c \
-      $PHP_EVENT_SUBDIR/classes/http_connection.c"
+      classes/dns.c \
+      classes/listener.c \
+      classes/http.c \
+      classes/http_request.c \
+      classes/http_connection.c"
   fi
   dnl }}}
 
@@ -297,7 +264,7 @@ if test "$PHP_EVENT_CORE" != "no"; then
       AC_MSG_ERROR([bufferevent_openssl_get_ssl not found in event_openssl library, or the library is not installed])
     ])
 
-    event_src="$event_src $PHP_EVENT_SUBDIR/classes/ssl_context.c"
+    event_src="$event_src classes/ssl_context.c"
   fi
   dnl }}}
 
@@ -313,9 +280,9 @@ if test "$PHP_EVENT_CORE" != "no"; then
     PHP_EVENT_NS=
     PHP_EVENT_ALIAS_PREFIX=
   fi
-  PHP_EVENT_STUB_PHP_IN="$PHP_EVENT_SUBDIR/php_event.stub.php.in"
+  PHP_EVENT_STUB_PHP_IN="php_event.stub.php.in"
   if test -e "$PHP_EVENT_STUB_PHP_IN"; then
-    PHP_EVENT_STUB_PHP="$PHP_EVENT_SUBDIR/php_event.stub.php"
+    PHP_EVENT_STUB_PHP="php_event.stub.php"
     AC_SUBST(PHP_EVENT_NS)
     AC_SUBST(PHP_EVENT_ALIAS_PREFIX)
     AC_CONFIG_FILES(["$PHP_EVENT_STUB_PHP":"$PHP_EVENT_STUB_PHP_IN"])
@@ -323,11 +290,11 @@ if test "$PHP_EVENT_CORE" != "no"; then
   fi
 
   PHP_NEW_EXTENSION(event, $event_src, $ext_shared,,$CFLAGS -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1)
-  PHP_ADD_BUILD_DIR($ext_builddir/$PHP_EVENT_SUBDIR/src)
-  PHP_ADD_BUILD_DIR($ext_builddir/$PHP_EVENT_SUBDIR/classes)
-  PHP_ADD_INCLUDE($ext_builddir/$PHP_EVENT_SUBDIR/src)
-  PHP_ADD_INCLUDE($ext_builddir/$PHP_EVENT_SUBDIR/classes)
-  PHP_ADD_INCLUDE($ext_builddir/$PHP_EVENT_SUBDIR)
+  PHP_ADD_BUILD_DIR($ext_builddir/src)
+  PHP_ADD_BUILD_DIR($ext_builddir/classes)
+  PHP_ADD_INCLUDE($ext_builddir/src)
+  PHP_ADD_INCLUDE($ext_builddir/classes)
+  PHP_ADD_INCLUDE($ext_builddir)
   PHP_SUBST(EVENT_SHARED_LIBADD)
 
   if test x"$ext_shared" = x"yes"; then
