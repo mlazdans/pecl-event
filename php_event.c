@@ -490,7 +490,9 @@ static void php_event_http_conn_dtor_obj(zend_object *object)/*{{{*/
 	Z_EVENT_X_OBJ_T(http_conn) *intern = Z_EVENT_X_FETCH_OBJ(http_conn, object);
 	PHP_EVENT_ASSERT(intern);
 
-	if (Z_REFCOUNT(intern->self) > 1) {
+	/* A connection created by the constructor holds $this without a reference.
+	 * Only the internal one (EventHttpRequest::getConnection()) owns a reference to itself. */
+	if (intern->internal && !Z_ISUNDEF(intern->self) && Z_REFCOUNT(intern->self) > 1) {
 		zval_ptr_dtor(&intern->self);
 	}
 
