@@ -24,5 +24,5 @@ jobs:
           git remote add bitbucket \
             "https://x-token-auth:${BITBUCKET_TOKEN}@bitbucket.org/osmanov/pecl-event.git"
 
-          git push bitbucket --all
+          git push bitbucket --all --force
           git push bitbucket --tags --force
