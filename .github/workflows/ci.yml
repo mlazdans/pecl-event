@@ -83,15 +83,20 @@ jobs:
           libs: libevent, openssl
           run-tests: false
 
-      - name: Debug build layout
+      # The builder's own test run loads php_event.dll with -n, but the
+      # extension imports php_sockets.dll, which has to be loaded first.
+      - name: Run tests
         shell: pwsh
         run: |
-          Get-ChildItem build -Recurse -Include php.exe,run-tests.php,php_sockets.dll,php_event.dll,*.dll -ErrorAction SilentlyContinue |
-            Where-Object { $_.Name -in 'php.exe','run-tests.php','php_sockets.dll','php_event.dll' -or $_.Directory.FullName -match 'deps\\bin' } |
-            Select-Object -ExpandProperty FullName
-          Get-ChildItem build -Directory | Select-Object -ExpandProperty FullName
-          Get-ChildItem build\*\php-bin -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Name
-          Get-ChildItem build\*\tests -ErrorAction SilentlyContinue | Select-Object -First 3 -ExpandProperty FullName
+          $root = (Get-Item build\*\php-bin).Parent.FullName
+          $php = "$root\php-bin\php.exe"
+          $sockets = "$root\php-bin\ext\php_sockets.dll"
+          $event = (Get-Item "$root\x64\Release\php_event.dll").FullName
+          $env:TEST_PHP_EXECUTABLE = $php
+          $env:TEST_PHP_ARGS = "-n -d extension=$sockets -d extension=$event"
+          & $php "$root\run-tests.php" -q --offline --show-diff --set-timeout 120 -j8 `
+            -d open_basedir= -d output_buffering=0 -d opcache.enable=0 "$root\tests"
+          exit $LASTEXITCODE
 
   ci:
     name: CI
