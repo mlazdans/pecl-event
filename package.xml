@@ -158,6 +158,18 @@
         <file role="test" name="72-ssl-context-invalid-state.phpt"/>
         <file role="test" name="73-http-request-absent-host-uri.phpt"/>
         <file role="test" name="74-issue-3-http-request-free.phpt"/>
+        <file role="test" name="75-event-free-after-base-free.phpt"/>
+        <file role="test" name="76-event-base-reference.phpt"/>
+        <file role="test" name="76-self-ref-release.phpt"/>
+        <file role="test" name="77-http-conn-close-cb-free.phpt"/>
+        <file role="test" name="78-get-socket-name.phpt"/>
+        <file role="test" name="79-dtor-bufferevent-cb.phpt"/>
+        <file role="test" name="79-dtor-event-cb.phpt"/>
+        <file role="test" name="79-dtor-http-cb.phpt"/>
+        <file role="test" name="79-dtor-http-connection-cb.phpt"/>
+        <file role="test" name="79-dtor-http-request-cb.phpt"/>
+        <file role="test" name="79-dtor-listener-cb.phpt"/>
+        <file role="test" name="80-http-request-after-callback.phpt"/>
       </dir>
     </dir>
   </contents>
