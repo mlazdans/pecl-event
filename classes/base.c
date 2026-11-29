@@ -76,8 +76,14 @@ PHP_EVENT_METHOD(EventBase, free)
 	b = Z_EVENT_BASE_OBJ_P(zbase);
 
 	if (b->base) {
-		event_base_free(b->base);
-		b->base=NULL;
+		if (b->bound_events) {
+			/* libevent requires events to be freed while their base is alive:
+			 * the native base is released with the last bound event */
+			b->deferred = b->base;
+		} else {
+			event_base_free(b->base);
+		}
+		b->base = NULL;
 	}
 }
 /* }}} */

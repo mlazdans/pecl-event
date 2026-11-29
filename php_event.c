@@ -225,8 +225,11 @@ static void php_event_event_free_obj(zend_object *object)/*{{{*/
 	Z_EVENT_X_OBJ_T(event) *intern = Z_EVENT_X_FETCH_OBJ(event, object);
 	PHP_EVENT_ASSERT(intern);
 
-	/* No need in event_del(e->event) since event_free makes event non-pending internally */
-	php_event_free_native(intern);
+	if (intern->event) {
+		/* No need in event_del(e->event) since event_free makes event non-pending internally */
+		event_free(intern->event);
+		intern->event = NULL;
+	}
 
 	php_event_unbind_base(intern);
 
@@ -249,6 +252,12 @@ static void php_event_base_free_obj(zend_object *object)/*{{{*/
 		event_base_loopexit(b->base, NULL);
 		event_base_free(b->base);
 		b->base = NULL;
+	}
+
+	/* All events bound to the base are freed by now */
+	if (b->deferred) {
+		event_base_free(b->deferred);
+		b->deferred = NULL;
 	}
 
 	zend_object_std_dtor(object);

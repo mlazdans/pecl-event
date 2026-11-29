@@ -13,6 +13,5 @@ $e->free();
 $e->free();
 echo "done\n";
 ?>
---EXPECTF--
-Warning: %s::free(): The event's base was already freed, the native event is not released in %s on line %d
+--EXPECT--
 done

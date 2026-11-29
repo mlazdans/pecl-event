@@ -41,6 +41,8 @@ typedef struct _php_event_callback_t {
 /* EventBase object */
 typedef struct _php_event_base_t {
 	struct event_base *base;
+	struct event_base *deferred;   /* Native base released by EventBase::free() while events were bound to it */
+	unsigned           bound_events; /* Number of Event objects holding a reference to this object */
 	zend_bool          internal;   /* Whether is obtained with evconnlistener_get_base() */
 
 	PHP_EVENT_OBJECT_TAIL;

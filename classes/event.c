@@ -300,10 +300,10 @@ PHP_EVENT_METHOD(Event, free)
 	e = Z_EVENT_EVENT_OBJ_P(getThis());
 	PHP_EVENT_ASSERT(e);
 
-	/* No need in event_del(e->event) since event_free makes event non-pending internally */
-	if (!php_event_free_native(e)) {
-		php_error_docref(NULL, E_WARNING,
-				"The event's base was already freed, the native event is not released");
+	if (e->event) {
+		/* No need in event_del(e->event) since event_free makes event non-pending internally */
+		event_free(e->event);
+		e->event = NULL;
 	}
 	php_event_unbind_base(e);
 }
