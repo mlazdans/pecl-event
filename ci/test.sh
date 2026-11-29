@@ -9,6 +9,9 @@ case "${SANITIZER:-none}" in
     none)
         ;;
     asan)
+        # Some tests have no assertions about leaks and only fail under LeakSanitizer, e.g. the
+        # EventHttpRequest ownership: tests/76-self-ref-release, tests/77-http-conn-close-cb-free
+        # and tests/79-dtor-http-*. Don't remove them as redundant.
         # fast_unwind_on_malloc=0: the fast unwinder loses the stack at frame-pointer-less
         # libraries (libcrypto on x86_64), which breaks matching ci/lsan.supp
         export ASAN_OPTIONS="${ASAN_OPTIONS:-detect_leaks=1:abort_on_error=1:fast_unwind_on_malloc=0}"
