@@ -225,11 +225,10 @@ static void php_event_event_free_obj(zend_object *object)/*{{{*/
 	Z_EVENT_X_OBJ_T(event) *intern = Z_EVENT_X_FETCH_OBJ(event, object);
 	PHP_EVENT_ASSERT(intern);
 
-	if (intern->event) {
-		/* No need in event_del(e->event) since event_free makes event non-pending internally */
-		event_free(intern->event);
-		intern->event = NULL;
-	}
+	/* No need in event_del(e->event) since event_free makes event non-pending internally */
+	php_event_free_native(intern);
+
+	php_event_unbind_base(intern);
 
 #if 0
 	if (intern->stream_res) { /* stdin fd == 0 */

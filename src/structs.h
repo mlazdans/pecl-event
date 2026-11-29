@@ -49,6 +49,7 @@ typedef struct _php_event_base_t {
 /* Event object */
 typedef struct _php_event_t {
 	struct event         *event;       /* Pointer returned by event_new     */
+	zend_object          *base_obj;    /* EventBase the event is bound to; keeps it alive */
 	zend_resource        *stream_res;  /* Resource with the file descriptor */
 	zval                  data;        /* User custom data                  */
 	php_event_callback_t  cb;

@@ -268,6 +268,7 @@ PHP_EVENT_METHOD(Event, __construct)
 	}
 
 	e->event = event;
+	php_event_bind_base(e, zbase);
 
 	if (zarg) {
 		ZVAL_COPY(&e->data, zarg);
@@ -299,13 +300,12 @@ PHP_EVENT_METHOD(Event, free)
 	e = Z_EVENT_EVENT_OBJ_P(getThis());
 	PHP_EVENT_ASSERT(e);
 
-	if (e->event) {
-		/* No need in
-		 * event_del(e->event);
-		 * since event_free makes event non-pending internally */
-		event_free(e->event);
-		e->event = NULL;
+	/* No need in event_del(e->event) since event_free makes event non-pending internally */
+	if (!php_event_free_native(e)) {
+		php_error_docref(NULL, E_WARNING,
+				"The event's base was already freed, the native event is not released");
 	}
+	php_event_unbind_base(e);
 }
 /* }}} */
 
@@ -398,6 +398,7 @@ PHP_EVENT_METHOD(Event, set)
 	if (event_assign(e->event, b->base, fd, what, event_cb, (void *)e)) {
 		RETURN_FALSE;
 	}
+	php_event_bind_base(e, zbase);
 
 	RETVAL_TRUE;
 }
@@ -591,6 +592,7 @@ PHP_EVENT_METHOD(Event, timer)
 	}
 
 	e->event = event;
+	php_event_bind_base(e, zbase);
 	if (zarg) {
 		ZVAL_COPY(&e->data, zarg);
 	} else {
@@ -646,6 +648,7 @@ PHP_EVENT_METHOD(Event, setTimer)
 	if (evtimer_assign(e->event, b->base, timer_cb, (void *) e)) {
 		RETURN_FALSE;
 	}
+	php_event_bind_base(e, zbase);
 	RETVAL_TRUE;
 }
 /* }}} */
@@ -687,6 +690,7 @@ PHP_EVENT_METHOD(Event, signal)
 	}
 
 	e->event = event;
+	php_event_bind_base(e, zbase);
 	if (zarg) {
 		ZVAL_COPY(&e->data, zarg);
 	} else {

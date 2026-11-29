@@ -169,6 +169,49 @@ Z_EVENT_X_FETCH_OBJ_DECL(http_req)
 
 #define Z_EVENT_STD_OBJ_DTOR(o) zend_object_std_dtor(&o->zo)
 
+/* Binds the event to the EventBase object. The event holds a reference, so the
+ * base is not destroyed before the event; libevent requires events to be freed
+ * while their base is still alive. */
+static zend_always_inline void php_event_bind_base(php_event_t *e, zval *zbase)
+{
+	zend_object *old = e->base_obj;
+
+	e->base_obj = Z_OBJ_P(zbase);
+	GC_ADDREF(e->base_obj);
+	if (old) {
+		OBJ_RELEASE(old);
+	}
+}
+
+/* Drops the event's reference to its EventBase, if any */
+static zend_always_inline void php_event_unbind_base(php_event_t *e)
+{
+	if (e->base_obj) {
+		zend_object *base_obj = e->base_obj;
+
+		e->base_obj = NULL;
+		OBJ_RELEASE(base_obj);
+	}
+}
+
+/* Frees the native event, unless EventBase::free() has already released its
+ * base: event_free() would use the freed base (locks, event lists). In that
+ * case the small event structure is leaked on purpose and 0 is returned. */
+static zend_always_inline int php_event_free_native(php_event_t *e)
+{
+	int released = 1;
+
+	if (e->event) {
+		if (!e->base_obj || Z_EVENT_X_FETCH_OBJ(base, e->base_obj)->base) {
+			event_free(e->event);
+		} else {
+			released = 0;
+		}
+		e->event = NULL;
+	}
+	return released;
+}
+
 #ifdef HAVE_EVENT_OPENSSL_LIB
 Z_EVENT_X_FETCH_OBJ_DECL(ssl_context)
 
