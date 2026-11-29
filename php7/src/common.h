@@ -67,7 +67,7 @@
 # include <event2/bufferevent_ssl.h>
 #endif
 
-#if !defined(_MINIX)
+#if !defined(_MINIX) && !defined(PHP_WIN32)
 # include <pthread.h>
 #endif
 

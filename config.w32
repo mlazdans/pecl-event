@@ -25,9 +25,7 @@ if (PHP_EVENT != "no") {
 		CHECK_LIB("libevent_core.lib", "event", PHP_PHP_BUILD + "\\lib;" + PHP_EVENT) &&
 		CHECK_LIB("libevent_extras.lib", "event", PHP_PHP_BUILD + "\\lib;" + PHP_EVENT) &&
 		CHECK_LIB("libevent_openssl.lib", "event", PHP_PHP_BUILD + "\\lib;" + PHP_EVENT) &&
-		CHECK_HEADER_ADD_INCLUDE("pthread.h", "CFLAGS_EVENT", PHP_EVENT + ";" + old_conf_dir) &&
-		CHECK_HEADER_ADD_INCLUDE("sched.h", "CFLAGS_EVENT", PHP_EVENT + ";" + old_conf_dir) &&
-		CHECK_LIB("pthreadVC2.lib", "event", PHP_EVENT) &&
+		/* Threading uses evthread_use_windows_threads() from libevent, no pthreads-win32 needed */
 		(typeof SETUP_OPENSSL === "function" && SETUP_OPENSSL("event", PHP_PHP_BUILD + "\\lib") > 0 ||
 			CHECK_HEADER_ADD_INCLUDE("openssl/ssl.h", "CFLAGS_EVENT") &&
 			CHECK_LIB("ssleay32.lib", "event", PHP_EVENT) &&
@@ -35,6 +33,9 @@ if (PHP_EVENT != "no") {
 		CHECK_HEADER_ADD_INCLUDE("common.h", "CFLAGS_EVENT", configure_module_dirname + "\\src") &&
 		CHECK_HEADER_ADD_INCLUDE("http.h", "CFLAGS_EVENT", configure_module_dirname + "\\classes.h") &&
 		CHECK_HEADER_ADD_INCLUDE("php_event.h", "CFLAGS_EVENT", configure_module_dirname)) {
+
+		/* static libevent >= 2.1 uses if_nametoindex() */
+		ADD_FLAG("LIBS_EVENT", "iphlpapi.lib");
 
 		ADD_EXTENSION_DEP("event", "sockets");
 		ADD_FLAG("CFLAGS_EVENT", "/D PHP_EVENT_SOCKETS=1");
