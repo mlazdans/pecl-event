@@ -82,6 +82,8 @@ jobs:
           args: --with-event
           libs: libevent, openssl
           run-tests: true
+          # php_event.dll imports php_sockets.dll, which must be loaded first
+          test-runner-args: -d extension=sockets
 
   ci:
     name: CI
