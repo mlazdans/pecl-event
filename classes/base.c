@@ -76,8 +76,14 @@ PHP_EVENT_METHOD(EventBase, free)
 	b = Z_EVENT_BASE_OBJ_P(zbase);
 
 	if (b->base) {
-		event_base_free(b->base);
-		b->base=NULL;
+		if (b->bound_events) {
+			/* libevent requires events to be freed while their base is alive:
+			 * the native base is released with the last bound event */
+			b->deferred = b->base;
+		} else {
+			event_base_free(b->base);
+		}
+		b->base = NULL;
 	}
 }
 /* }}} */
@@ -266,13 +272,14 @@ PHP_EVENT_METHOD(EventBase, set)
 	e = Z_EVENT_EVENT_OBJ_P(zevent);
 	PHP_EVENT_CHECK_EVENT_PTR(e);
 
+	/* Validate the new base before touching the event */
+	b = Z_EVENT_BASE_OBJ_P(zbase);
+	PHP_EVENT_CHECK_BASE_PTR(b);
+
 	if (php_event_is_pending(e->event)) {
 		php_error_docref(NULL, E_WARNING, "Can't modify pending event");
 		RETURN_FALSE;
 	}
-
-	b = Z_EVENT_BASE_OBJ_P(zbase);
-	PHP_EVENT_CHECK_BASE_PTR(b);
 
 	if (event_base_set(b->base, e->event)) {
 		RETURN_FALSE;

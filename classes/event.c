@@ -268,6 +268,7 @@ PHP_EVENT_METHOD(Event, __construct)
 	}
 
 	e->event = event;
+	php_event_bind_base(e, zbase);
 
 	if (zarg) {
 		ZVAL_COPY(&e->data, zarg);
@@ -300,12 +301,11 @@ PHP_EVENT_METHOD(Event, free)
 	PHP_EVENT_ASSERT(e);
 
 	if (e->event) {
-		/* No need in
-		 * event_del(e->event);
-		 * since event_free makes event non-pending internally */
+		/* No need in event_del(e->event) since event_free makes event non-pending internally */
 		event_free(e->event);
 		e->event = NULL;
 	}
+	php_event_unbind_base(e);
 }
 /* }}} */
 
@@ -355,14 +355,15 @@ PHP_EVENT_METHOD(Event, set)
 	e = Z_EVENT_EVENT_OBJ_P(getThis());
 	PHP_EVENT_CHECK_EVENT_PTR(e);
 
+	/* Validate the new base before touching the event */
+	b = Z_EVENT_BASE_OBJ_P(zbase);
+	PHP_EVENT_ASSERT(b);
+	PHP_EVENT_CHECK_BASE_PTR(b);
+
 	if (php_event_is_pending(e->event)) {
 		php_error_docref(NULL, E_WARNING, "Can't modify pending event");
 		RETURN_FALSE;
 	}
-
-	b = Z_EVENT_BASE_OBJ_P(zbase);
-	PHP_EVENT_ASSERT(b);
-	PHP_EVENT_CHECK_BASE_PTR(b);
 
 	/* TODO: check if a signum bound to different event bases */
 
@@ -387,7 +388,7 @@ PHP_EVENT_METHOD(Event, set)
 		ZVAL_COPY(&e->data, zarg);
 	}
 
-	event_get_assignment(e->event, &b->base,
+	event_get_assignment(e->event, NULL /* the new base is b->base */,
 			(pzfd ? NULL : &fd),
 			(short *) (what == -1 ? &what : NULL),
 			NULL /* ignore old callback */ ,
@@ -396,6 +397,7 @@ PHP_EVENT_METHOD(Event, set)
 	if (event_assign(e->event, b->base, fd, what, event_cb, (void *)e)) {
 		RETURN_FALSE;
 	}
+	php_event_bind_base(e, zbase);
 
 	RETVAL_TRUE;
 }
@@ -589,6 +591,7 @@ PHP_EVENT_METHOD(Event, timer)
 	}
 
 	e->event = event;
+	php_event_bind_base(e, zbase);
 	if (zarg) {
 		ZVAL_COPY(&e->data, zarg);
 	} else {
@@ -644,6 +647,7 @@ PHP_EVENT_METHOD(Event, setTimer)
 	if (evtimer_assign(e->event, b->base, timer_cb, (void *) e)) {
 		RETURN_FALSE;
 	}
+	php_event_bind_base(e, zbase);
 	RETVAL_TRUE;
 }
 /* }}} */
@@ -685,6 +689,7 @@ PHP_EVENT_METHOD(Event, signal)
 	}
 
 	e->event = event;
+	php_event_bind_base(e, zbase);
 	if (zarg) {
 		ZVAL_COPY(&e->data, zarg);
 	} else {

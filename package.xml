@@ -46,6 +46,10 @@
   <notes>
       - Discontinued support for PHP 5 and 7: PHP 8.1 or later is required. The sources moved from the php8/ subdirectory to the package root; use an older release for PHP 5 and 7.
       - Windows: the extension builds without pthreads-win32 (libevent's own Windows threads are used) and links iphlpapi.lib, which libevent 2.1 needs (patch by Martins Lazdans).
+      - Windows: fixed crashes in the SSL classes when built against libevent 2.1 (the bufferevent_openssl_* functions were implicitly declared, which truncated pointers on 64-bit).
+      - Windows: the test suite runs on Windows (patches by Martins Lazdans), and the Windows build is now checked in CI for PHP 8.3-8.5, NTS and TS.
+      - Fixed a crash in EventBase::set() and Event::set() when called on a freed EventBase: they now throw an Error.
+      - An Event now keeps its EventBase alive, and EventBase::free() releases the native base only after the last Event bound to it is freed. This fixes a crash (seen on Windows) when an Event outlived its freed EventBase.
   </notes>
   <!-- }}} -->
   <!-- {{{ Contents -->
@@ -195,6 +199,10 @@
       <notes>
           - Discontinued support for PHP 5 and 7: PHP 8.1 or later is required. The sources moved from the php8/ subdirectory to the package root; use an older release for PHP 5 and 7.
           - Windows: the extension builds without pthreads-win32 (libevent's own Windows threads are used) and links iphlpapi.lib, which libevent 2.1 needs (patch by Martins Lazdans).
+          - Windows: fixed crashes in the SSL classes when built against libevent 2.1 (the bufferevent_openssl_* functions were implicitly declared, which truncated pointers on 64-bit).
+          - Windows: the test suite runs on Windows (patches by Martins Lazdans), and the Windows build is now checked in CI for PHP 8.3-8.5, NTS and TS.
+          - Fixed a crash in EventBase::set() and Event::set() when called on a freed EventBase: they now throw an Error.
+          - An Event now keeps its EventBase alive, and EventBase::free() releases the native base only after the last Event bound to it is freed. This fixes a crash (seen on Windows) when an Event outlived its freed EventBase.
       </notes>
     </release>
     <!--}}}-->

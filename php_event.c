@@ -231,6 +231,8 @@ static void php_event_event_free_obj(zend_object *object)/*{{{*/
 		intern->event = NULL;
 	}
 
+	php_event_unbind_base(intern);
+
 #if 0
 	if (intern->stream_res) { /* stdin fd == 0 */
 		/* In php5 we had decremented resource reference counter */
@@ -250,6 +252,12 @@ static void php_event_base_free_obj(zend_object *object)/*{{{*/
 		event_base_loopexit(b->base, NULL);
 		event_base_free(b->base);
 		b->base = NULL;
+	}
+
+	/* All events bound to the base are freed by now */
+	if (b->deferred) {
+		event_base_free(b->deferred);
+		b->deferred = NULL;
 	}
 
 	zend_object_std_dtor(object);
