@@ -169,15 +169,16 @@ Z_EVENT_X_FETCH_OBJ_DECL(http_req)
 
 #define Z_EVENT_STD_OBJ_DTOR(o) zend_object_std_dtor(&o->zo)
 
-/* Binds the event to the EventBase object. The event holds a reference, so the
- * base is not destroyed before the event; libevent requires events to be freed
- * while their base is still alive. */
+/* Drops one reference to the EventBase object held by an event */
 static zend_always_inline void php_event_release_base(zend_object *base_obj)
 {
 	Z_EVENT_X_FETCH_OBJ(base, base_obj)->bound_events--;
 	OBJ_RELEASE(base_obj);
 }
 
+/* Binds the event to the EventBase object. The event holds a reference, so the
+ * base is not destroyed before the event; libevent requires events to be freed
+ * while their base is still alive. Rebinding to another base releases the old one. */
 static zend_always_inline void php_event_bind_base(php_event_t *e, zval *zbase)
 {
 	zend_object *old = e->base_obj;

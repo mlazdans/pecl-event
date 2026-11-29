@@ -31,6 +31,19 @@ check('timer, before unset(event)', $wr);
 unset($e);
 check('timer, after unset(event)', $wr);
 
+// Event::set() moves the reference to the new base
+$base1 = new $baseClass();
+$base2 = new $baseClass();
+$wr1 = WeakReference::create($base1);
+$wr2 = WeakReference::create($base2);
+$e = new $eventClass($base1, -1, $eventClass::TIMEOUT, function () {});
+$e->set($base2, null);
+unset($base1, $base2);
+check('set, old base', $wr1);
+check('set, new base', $wr2);
+unset($e);
+check('set, new base after unset(event)', $wr2);
+
 // Base freed explicitly: no crash and no leaked reference
 $base = new $baseClass();
 $wr = WeakReference::create($base);
@@ -46,5 +59,8 @@ after unset(base): alive
 after Event::free(): released
 timer, before unset(event): alive
 timer, after unset(event): released
+set, old base: released
+set, new base: alive
+set, new base after unset(event): released
 freed base, before unset(event): alive
 freed base, after unset(event): released

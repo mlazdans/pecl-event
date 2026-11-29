@@ -355,8 +355,7 @@ PHP_EVENT_METHOD(Event, set)
 	e = Z_EVENT_EVENT_OBJ_P(getThis());
 	PHP_EVENT_CHECK_EVENT_PTR(e);
 
-	/* Check the base first: event_pending() dereferences the event's base,
-	 * which is freed if EventBase::free() was called */
+	/* Validate the new base before touching the event */
 	b = Z_EVENT_BASE_OBJ_P(zbase);
 	PHP_EVENT_ASSERT(b);
 	PHP_EVENT_CHECK_BASE_PTR(b);
@@ -389,7 +388,7 @@ PHP_EVENT_METHOD(Event, set)
 		ZVAL_COPY(&e->data, zarg);
 	}
 
-	event_get_assignment(e->event, &b->base,
+	event_get_assignment(e->event, NULL /* the new base is b->base */,
 			(pzfd ? NULL : &fd),
 			(short *) (what == -1 ? &what : NULL),
 			NULL /* ignore old callback */ ,

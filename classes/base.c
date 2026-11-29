@@ -272,8 +272,7 @@ PHP_EVENT_METHOD(EventBase, set)
 	e = Z_EVENT_EVENT_OBJ_P(zevent);
 	PHP_EVENT_CHECK_EVENT_PTR(e);
 
-	/* Check the base first: event_pending() dereferences the event's base,
-	 * which is freed if EventBase::free() was called */
+	/* Validate the new base before touching the event */
 	b = Z_EVENT_BASE_OBJ_P(zbase);
 	PHP_EVENT_CHECK_BASE_PTR(b);
 
