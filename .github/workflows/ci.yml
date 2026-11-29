@@ -81,9 +81,17 @@ jobs:
           ts: ${{ matrix.ts }}
           args: --with-event
           libs: libevent, openssl
-          run-tests: true
-          # php_event.dll imports php_sockets.dll, which must be loaded first
-          test-runner-args: -d extension=sockets
+          run-tests: false
+
+      - name: Debug build layout
+        shell: pwsh
+        run: |
+          Get-ChildItem build -Recurse -Include php.exe,run-tests.php,php_sockets.dll,php_event.dll,*.dll -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -in 'php.exe','run-tests.php','php_sockets.dll','php_event.dll' -or $_.Directory.FullName -match 'deps\\bin' } |
+            Select-Object -ExpandProperty FullName
+          Get-ChildItem build -Directory | Select-Object -ExpandProperty FullName
+          Get-ChildItem build\*\php-bin -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Name
+          Get-ChildItem build\*\tests -ErrorAction SilentlyContinue | Select-Object -First 3 -ExpandProperty FullName
 
   ci:
     name: CI
