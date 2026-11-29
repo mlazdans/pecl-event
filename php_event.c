@@ -131,12 +131,6 @@ static void php_event_event_dtor_obj(zend_object *object)/*{{{*/
 	Z_EVENT_X_OBJ_T(event) *intern = Z_EVENT_X_FETCH_OBJ(event, object);
 	PHP_EVENT_ASSERT(intern);
 
-	if (!Z_ISUNDEF(intern->data)) {
-		zval_ptr_dtor(&intern->data);
-	}
-
-	php_event_free_callback(&intern->cb);
-
 	zend_objects_destroy_object(object);
 }/*}}}*/
 
@@ -230,6 +224,14 @@ static void php_event_event_free_obj(zend_object *object)/*{{{*/
 		event_free(intern->event);
 		intern->event = NULL;
 	}
+
+	/* The callback and the data are released only now: until the native event is freed,
+	 * the event loop may still run the callback (e.g. from a destructor at shutdown) */
+	if (!Z_ISUNDEF(intern->data)) {
+		zval_ptr_dtor(&intern->data);
+		ZVAL_UNDEF(&intern->data);
+	}
+	php_event_free_callback(&intern->cb);
 
 	php_event_unbind_base(intern);
 
@@ -350,6 +352,14 @@ static void php_event_listener_free_obj(zend_object *object)/*{{{*/
 		l->listener = NULL;
 	}
 
+	/* Released only after the native listener is freed, see php_event_event_free_obj() */
+	if (!Z_ISUNDEF(l->data)) {
+		zval_ptr_dtor(&l->data);
+		ZVAL_UNDEF(&l->data);
+	}
+	php_event_free_callback(&l->cb);
+	php_event_free_callback(&l->cb_err);
+
 	zend_object_std_dtor(object);
 }/*}}}*/
 
@@ -363,6 +373,21 @@ static void php_event_http_conn_free_obj(zend_object *object)/*{{{*/
 		evcon->conn = NULL;
 	}
 
+	/* Released only after the native connection is freed, see php_event_event_free_obj() */
+	php_event_free_callback(&evcon->cb_close);
+	if (!Z_ISUNDEF(evcon->data_closecb)) {
+		zval_ptr_dtor(&evcon->data_closecb);
+		ZVAL_UNDEF(&evcon->data_closecb);
+	}
+	if (!Z_ISUNDEF(evcon->dns_base)) {
+		zval_ptr_dtor(&evcon->dns_base);
+		ZVAL_UNDEF(&evcon->dns_base);
+	}
+	if (!Z_ISUNDEF(evcon->base)) {
+		zval_ptr_dtor(&evcon->base);
+		ZVAL_UNDEF(&evcon->base);
+	}
+
 	zend_object_std_dtor(object);
 }/*}}}*/
 
@@ -372,9 +397,32 @@ static void php_event_http_free_obj(zend_object *object)/*{{{*/
 
 	PHP_EVENT_ASSERT(http);
 
+	php_event_http_cb_t *cb, *cb_next;
+
 	if (http->ptr) {
 		evhttp_free(http->ptr);
 		http->ptr = NULL;
+	}
+
+	/* Released only after the native evhttp is freed, see php_event_event_free_obj() */
+	php_event_free_callback(&http->cb);
+
+	/* Free attached callbacks */
+	cb = http->cb_head;
+	while (cb) {
+		cb_next = cb->next;
+		_php_event_free_http_cb(cb);
+		cb = cb_next;
+	}
+	http->cb_head = NULL;
+
+	if (!Z_ISUNDEF(http->data)) {
+		zval_ptr_dtor(&http->data);
+		ZVAL_UNDEF(&http->data);
+	}
+	if (!Z_ISUNDEF(http->base)) {
+		zval_ptr_dtor(&http->base);
+		ZVAL_UNDEF(&http->base);
 	}
 
 	zend_object_std_dtor(object);
@@ -397,6 +445,13 @@ static void php_event_http_req_free_obj(zend_object *object)/*{{{*/
 		http_req->ptr = NULL;
 	}
 
+	/* Released only after the native request is freed, see php_event_event_free_obj() */
+	php_event_free_callback(&http_req->cb);
+	if (!Z_ISUNDEF(http_req->data)) {
+		zval_ptr_dtor(&http_req->data);
+		ZVAL_UNDEF(&http_req->data);
+	}
+
 	zend_object_std_dtor(object);
 }/*}}}*/
 
@@ -416,20 +471,12 @@ static void php_event_listener_dtor_obj(zend_object *object)/*{{{*/
 	Z_EVENT_X_OBJ_T(listener) *intern = Z_EVENT_X_FETCH_OBJ(listener, object);
 	PHP_EVENT_ASSERT(intern);
 
-	if (!Z_ISUNDEF(intern->data)) {
-		zval_ptr_dtor(&intern->data);
-		ZVAL_UNDEF(&intern->data);
-	}
-
 	if (!Z_ISUNDEF(intern->self)) {
 		if (Z_REFCOUNT(intern->self) > 1) {
 			zval_ptr_dtor(&intern->self);
 		}
 		ZVAL_UNDEF(&intern->self);
 	}
-
-	php_event_free_callback(&intern->cb);
-	php_event_free_callback(&intern->cb_err);
 
 	zend_objects_destroy_object(object);
 }/*}}}*/
@@ -439,22 +486,8 @@ static void php_event_http_conn_dtor_obj(zend_object *object)/*{{{*/
 	Z_EVENT_X_OBJ_T(http_conn) *intern = Z_EVENT_X_FETCH_OBJ(http_conn, object);
 	PHP_EVENT_ASSERT(intern);
 
-	php_event_free_callback(&intern->cb_close);
-
 	if (Z_REFCOUNT(intern->self) > 1) {
 		zval_ptr_dtor(&intern->self);
-	}
-
-	if (!Z_ISUNDEF(intern->data_closecb)) {
-		zval_ptr_dtor(&intern->data_closecb);
-	}
-
-	if (!Z_ISUNDEF(intern->base)) {
-		zval_ptr_dtor(&intern->base);
-	}
-
-	if (!Z_ISUNDEF(intern->dns_base)) {
-		zval_ptr_dtor(&intern->dns_base);
 	}
 
 	zend_objects_destroy_object(object);
@@ -462,28 +495,6 @@ static void php_event_http_conn_dtor_obj(zend_object *object)/*{{{*/
 
 static void php_event_http_dtor_obj(zend_object *object)/*{{{*/
 {
-	php_event_http_cb_t *cb, *cb_next;
-	Z_EVENT_X_OBJ_T(http) *intern = Z_EVENT_X_FETCH_OBJ(http, object);
-	PHP_EVENT_ASSERT(intern);
-
-	php_event_free_callback(&intern->cb);
-
-	/* Free attached callbacks */
-	cb = intern->cb_head;
-	while (cb) {
-		cb_next = cb->next;
-		_php_event_free_http_cb(cb);
-		cb = cb_next;
-	}
-
-	if (!Z_ISUNDEF(intern->data)) {
-		zval_ptr_dtor(&intern->data);
-	}
-
-	if (!Z_ISUNDEF(intern->base)) {
-		zval_ptr_dtor(&intern->base);
-	}
-
 	zend_objects_destroy_object(object);
 }/*}}}*/
 
@@ -492,16 +503,10 @@ static void php_event_http_req_dtor_obj(zend_object *object)/*{{{*/
 	Z_EVENT_X_OBJ_T(http_req) *intern = Z_EVENT_X_FETCH_OBJ(http_req, object);
 	PHP_EVENT_ASSERT(intern);
 
-	php_event_free_callback(&intern->cb);
-
 	if (!Z_ISUNDEF(intern->self)) {
 		if (Z_REFCOUNT(intern->self) > 1) {
 			zval_ptr_dtor(&intern->self);
 		}
-	}
-
-	if (!Z_ISUNDEF(intern->data)) {
-		zval_ptr_dtor(&intern->data);
 	}
 
 	zend_objects_destroy_object(object);
