@@ -30,6 +30,8 @@ if (PHP_EVENT != "no") {
 		ADD_FLAG("CFLAGS_EVENT", "/D HAVE_EVENT_PTHREADS_LIB=1");
 		ADD_FLAG("CFLAGS_EVENT", "/D HAVE_EVENT_OPENSSL_LIB=1");
 		ADD_FLAG("CFLAGS_EVENT", "/D _EVENT_HAVE_OPENSSL=1");
+		/* libevent >= 2.1 hides the bufferevent_openssl_* prototypes without it */
+		ADD_FLAG("CFLAGS_EVENT", "/D EVENT__HAVE_OPENSSL=1");
 		ADD_FLAG("CFLAGS_EVENT", "/D HAVE_EVENT_EXTRA_LIB=1");
 
 		ARG_WITH("event-ns", "for custom PHP namespace in Event", "no");
