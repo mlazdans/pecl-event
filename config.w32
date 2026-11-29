@@ -6,19 +6,6 @@ ARG_WITH("event", "for event support", "no");
 
 if (PHP_EVENT != "no") {
 
-	var dll = get_define("PHPDLL");
-	var old_conf_dir = configure_module_dirname;
-	/* XXX override configure_module_dirname, define the basic extension, then set it back*/
-	if (null != dll.match(/^php5/)) {
-		configure_module_dirname = configure_module_dirname + "\\php5";
-	} else if (null != dll.match(/^php7/)) {
-		configure_module_dirname = configure_module_dirname + "\\php7";
-	} else if (null != dll.match(/^php8/)) {
-		configure_module_dirname = configure_module_dirname + "\\php8";
-	} else {
-		ERROR("Cannot match any known PHP version with '" + dll + "'");
-	}
-
 	/* XXX separate for options */
 	if (CHECK_HEADER_ADD_INCLUDE("event2/event.h", "CFLAGS_EVENT", PHP_PHP_BUILD + "\\include;" + PHP_EVENT) &&
 		CHECK_LIB("libevent.lib", "event", PHP_PHP_BUILD + "\\lib;" + PHP_EVENT) &&
