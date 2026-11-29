@@ -478,7 +478,8 @@ static void php_event_listener_dtor_obj(zend_object *object)/*{{{*/
 		if (Z_REFCOUNT(intern->self) > 1) {
 			zval_ptr_dtor(&intern->self);
 		}
-		ZVAL_UNDEF(&intern->self);
+		/* Not set to UNDEF: the accept callback still passes $this to the user
+		 * until the native listener is freed */
 	}
 
 	zend_objects_destroy_object(object);
