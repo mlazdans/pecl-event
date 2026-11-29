@@ -91,7 +91,7 @@ jobs:
           $root = (Get-Item build\*\php-bin).Parent.FullName
           $php = "$root\php-bin\php.exe"
           $sockets = "$root\php-bin\ext\php_sockets.dll"
-          $event = (Get-Item "$root\x64\Release\php_event.dll").FullName
+          $event = (Get-ChildItem "$root\x64" -Recurse -Filter php_event.dll | Select-Object -First 1).FullName
           $env:TEST_PHP_EXECUTABLE = $php
           $env:TEST_PHP_ARGS = "-n -d extension=$sockets -d extension=$event"
           & $php "$root\run-tests.php" -q --offline --show-diff --set-timeout 120 -j8 `
