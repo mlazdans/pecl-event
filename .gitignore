@@ -41,3 +41,5 @@ Makefile*
 !/config.[m4,w32]
 /php_event.stub.php
 !/php_event.stub.php.in
+
+__pycache__/

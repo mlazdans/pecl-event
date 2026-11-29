@@ -3,6 +3,8 @@ Event - PECL extension
 
 Event is a PECL extension providing interface to `libevent` C library.
 
+Refer to `CONTRIBUTING.md` file for the development and release workflow.
+
 > [!IMPORTANT]
 > **Repository moved to GitHub**
 >
