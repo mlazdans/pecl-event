@@ -369,6 +369,9 @@ static void php_event_http_conn_free_obj(zend_object *object)/*{{{*/
 	PHP_EVENT_ASSERT(evcon);
 
 	if (evcon->conn && !evcon->internal) {
+		/* evhttp_connection_free() calls the close callback of a connected connection;
+		 * the callback is not meant to run when the object is freed */
+		evhttp_connection_set_closecb(evcon->conn, NULL, NULL);
 		evhttp_connection_free(evcon->conn);
 		evcon->conn = NULL;
 	}
