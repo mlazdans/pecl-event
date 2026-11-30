@@ -18,6 +18,10 @@
 #ifndef PHP_EVENT_STRUCTS_H
 #define PHP_EVENT_STRUCTS_H
 
+#ifdef HAVE_CONFIG_H
+# include "config.h"
+#endif
+
 #ifndef TRUE
 # define TRUE 1
 #endif
