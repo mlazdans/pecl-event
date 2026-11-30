@@ -299,7 +299,7 @@ PHP_EVENT_METHOD(EventHttp, __construct)
 	}
 	http->ptr = http_ptr;
 
-	ZVAL_COPY(&http->base, zbase);
+	php_event_base_zval_copy(&http->base, zbase);
 
 	ZVAL_UNDEF(&http->cb.func_name);
 	ZVAL_UNDEF(&http->data);

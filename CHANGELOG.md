@@ -10,6 +10,7 @@
 - Fixed crashes at shutdown when a __destruct() runs the event loop: the callbacks of Event, EventListener, EventHttp, EventHttpConnection and EventHttpRequest were released before the native objects, so libevent could call a freed callback.
 - Fixed EventHttpConnection crashes: the close callback is no longer run when a connected EventHttpConnection is freed, and the object is no longer destroyed inside its own close callback.
 - Fixed a use of a freed event base at shutdown: PHP frees the remaining objects in reverse creation order, which could free an EventBase before the Event or EventListener bound to it. The native base is now freed with the last of them.
+- EventBufferEvent, EventHttp and EventHttpConnection are now counted as bound to their EventBase, so EventBase::free() keeps the native base until they are freed. This fixes a crash when an EventBase was freed before them.
 - An EventListener and an EventDnsBase now keep their EventBase alive until they are freed. This fixes a crash (seen on Windows) when the EventBase was destroyed before them.
 - Fixed EventListener::getSocketName() and EventUtil::getSocketName(): the address and port were not assigned to the by-reference arguments.
 - Fixed a leak of completed EventHttpRequest objects. libevent now frees the request when its callback returns, so an EventHttpRequest passed to EventHttpConnection::makeRequest() is usable only inside its callback; later method calls report an invalid request.

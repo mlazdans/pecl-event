@@ -169,36 +169,13 @@ static void php_event_bevent_dtor_obj(zend_object *object)/*{{{*/
 	}
 #endif
 
-	if (!Z_ISUNDEF(intern->data)) {
-		zval_ptr_dtor(&intern->data);
-	}
-
 	if (!Z_ISUNDEF(intern->self)) {
 		if (Z_REFCOUNT(intern->self) > 1) {
 			zval_ptr_dtor(&intern->self);
 		}
-		ZVAL_UNDEF(&intern->self);
+		/* Not set to UNDEF: the callbacks still pass $this to the user
+		 * until the native bufferevent is freed */
 	}
-
-	if (!Z_ISUNDEF(intern->base)) {
-		Z_TRY_DELREF(intern->base);
-		ZVAL_UNDEF(&intern->base);
-		/*zval_ptr_dtor(&intern->base);*/
-	}
-
-	if (!Z_ISUNDEF(intern->input)) {
-		zval_ptr_dtor(&intern->input);
-		ZVAL_UNDEF(&intern->input);
-	}
-
-	if (!Z_ISUNDEF(intern->output)) {
-		zval_ptr_dtor(&intern->output);
-		ZVAL_UNDEF(&intern->output);
-	}
-
-	php_event_free_callback(&intern->cb_read);
-	php_event_free_callback(&intern->cb_write);
-	php_event_free_callback(&intern->cb_event);
 
 	zend_objects_destroy_object(object);
 }/*}}}*/
@@ -307,6 +284,26 @@ static void php_event_bevent_free_obj(zend_object *object)/*{{{*/
 		b->bevent = NULL;
 	}
 
+	/* Released only after the native bufferevent is freed, see php_event_event_free_obj() */
+	if (!Z_ISUNDEF(b->data)) {
+		zval_ptr_dtor(&b->data);
+		ZVAL_UNDEF(&b->data);
+	}
+	if (!Z_ISUNDEF(b->input)) {
+		zval_ptr_dtor(&b->input);
+		ZVAL_UNDEF(&b->input);
+	}
+	if (!Z_ISUNDEF(b->output)) {
+		zval_ptr_dtor(&b->output);
+		ZVAL_UNDEF(&b->output);
+	}
+	php_event_free_callback(&b->cb_read);
+	php_event_free_callback(&b->cb_write);
+	php_event_free_callback(&b->cb_event);
+
+	/* The bufferevent uses the event base until it is freed */
+	php_event_base_zval_release(&b->base);
+
 	zend_object_std_dtor(object);
 }/*}}}*/
 
@@ -399,10 +396,7 @@ static void php_event_http_conn_free_obj(zend_object *object)/*{{{*/
 		zval_ptr_dtor(&evcon->dns_base);
 		ZVAL_UNDEF(&evcon->dns_base);
 	}
-	if (!Z_ISUNDEF(evcon->base)) {
-		zval_ptr_dtor(&evcon->base);
-		ZVAL_UNDEF(&evcon->base);
-	}
+	php_event_base_zval_release(&evcon->base);
 
 	zend_object_std_dtor(object);
 }/*}}}*/
@@ -436,10 +430,7 @@ static void php_event_http_free_obj(zend_object *object)/*{{{*/
 		zval_ptr_dtor(&http->data);
 		ZVAL_UNDEF(&http->data);
 	}
-	if (!Z_ISUNDEF(http->base)) {
-		zval_ptr_dtor(&http->base);
-		ZVAL_UNDEF(&http->base);
-	}
+	php_event_base_zval_release(&http->base);
 
 	zend_object_std_dtor(object);
 }/*}}}*/
