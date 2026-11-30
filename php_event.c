@@ -477,13 +477,9 @@ static void php_event_listener_dtor_obj(zend_object *object)/*{{{*/
 	Z_EVENT_X_OBJ_T(listener) *intern = Z_EVENT_X_FETCH_OBJ(listener, object);
 	PHP_EVENT_ASSERT(intern);
 
-	if (!Z_ISUNDEF(intern->self)) {
-		if (Z_REFCOUNT(intern->self) > 1) {
-			zval_ptr_dtor(&intern->self);
-		}
-		/* Not set to UNDEF: the accept callback still passes $this to the user
-		 * until the native listener is freed */
-	}
+	/* intern->self is not released here: EventListener::__construct() stores $this
+	 * without taking a reference, and the accept callback keeps passing it to the
+	 * user until the native listener is freed */
 
 	zend_objects_destroy_object(object);
 }/*}}}*/

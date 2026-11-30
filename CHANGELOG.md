@@ -12,6 +12,7 @@
 - An EventListener now keeps its EventBase alive until it is freed. This fixes a crash (seen on Windows) when the EventBase was destroyed before the EventListener.
 - Fixed EventListener::getSocketName() and EventUtil::getSocketName(): the address and port were not assigned to the by-reference arguments.
 - Fixed a leak of completed EventHttpRequest objects. libevent now frees the request when its callback returns, so an EventHttpRequest passed to EventHttpConnection::makeRequest() is usable only inside its callback; later method calls report an invalid request.
+- Fix premature destruction of EventListener. EventListener::__construct() saved its self zval without incrementing its refcount, but the dtor_obj handler released it anyway whenever the refcount was > 1. At shutdown, when the refcount was 0, the listener was destroyed, and if an "accept connection" callback would receive a destroyed listener, causing a crash.
 
 ## 3.2.0 (2026-10-24)
 
