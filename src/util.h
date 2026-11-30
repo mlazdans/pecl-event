@@ -214,6 +214,27 @@ static zend_always_inline void php_event_unbind_base_obj(zend_object **slot)
 	}
 }
 
+/* Copies the EventBase zval and counts the owner as bound to the base, like
+ * php_event_bind_base_obj() does for a zend_object slot */
+static zend_always_inline void php_event_base_zval_copy(zval *dst, zval *zbase)
+{
+	ZVAL_COPY(dst, zbase);
+	if (Z_TYPE_P(dst) == IS_OBJECT) {
+		Z_EVENT_X_FETCH_OBJ(base, Z_OBJ_P(dst))->bound_events++;
+	}
+}
+
+/* Releases the zval filled by php_event_base_zval_copy(), if any */
+static zend_always_inline void php_event_base_zval_release(zval *zv)
+{
+	if (Z_TYPE_P(zv) == IS_OBJECT) {
+		zend_object *base_obj = Z_OBJ_P(zv);
+
+		ZVAL_UNDEF(zv);
+		php_event_release_base(base_obj);
+	}
+}
+
 #define php_event_bind_base(e, zbase) php_event_bind_base_obj(&(e)->base_obj, (zbase))
 #define php_event_unbind_base(e)      php_event_unbind_base_obj(&(e)->base_obj)
 

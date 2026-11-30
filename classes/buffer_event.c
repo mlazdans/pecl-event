@@ -303,7 +303,7 @@ PHP_EVENT_METHOD(EventBufferEvent, __construct)
 	bev->bevent = bevent;
 
 	ZVAL_COPY_VALUE(&bev->self, zself);
-	ZVAL_COPY(&bev->base, zbase);
+	php_event_base_zval_copy(&bev->base, zbase);
 
 	ZVAL_UNDEF(&bev->input);
 	ZVAL_UNDEF(&bev->output);
@@ -377,10 +377,7 @@ PHP_EVENT_METHOD(EventBufferEvent, free)
 			ZVAL_UNDEF(&bev->self);
 		}
 #endif
-		if (!Z_ISUNDEF(bev->base)) {
-			Z_TRY_DELREF(bev->base);
-			ZVAL_UNDEF(&bev->base);
-		}
+		php_event_base_zval_release(&bev->base);
 	}
 }
 /* }}} */
@@ -446,7 +443,7 @@ PHP_EVENT_METHOD(EventBufferEvent, createPair)
 		b[i]->bevent = bevent_pair[i];
 
 		ZVAL_COPY(&b[i]->self, &zbev[i]);
-		ZVAL_COPY(&b[i]->base, zbase);
+		php_event_base_zval_copy(&b[i]->base, zbase);
 
 		add_next_index_zval(return_value, &zbev[i]);
 	}
@@ -1077,7 +1074,7 @@ PHP_EVENT_METHOD(EventBufferEvent, createSslFilter)
 	bev->bevent = bevent;
 
 	ZVAL_COPY_VALUE(&bev->self, return_value);
-	ZVAL_COPY(&bev->base, &bev_underlying->base);
+	php_event_base_zval_copy(&bev->base, &bev_underlying->base);
 
 	ZVAL_UNDEF(&bev->input);
 	ZVAL_UNDEF(&bev->output);
@@ -1157,7 +1154,7 @@ PHP_EVENT_METHOD(EventBufferEvent, sslSocket)
 	bev->bevent = bevent;
 
 	ZVAL_COPY_VALUE(&bev->self, return_value);
-	ZVAL_COPY(&bev->base, zbase);
+	php_event_base_zval_copy(&bev->base, zbase);
 }
 /* }}} */
 

@@ -178,7 +178,7 @@ PHP_EVENT_METHOD(EventHttpConnection, __construct)
 	evcon->conn = conn;
 
 	ZVAL_COPY_VALUE(&evcon->self, zself);
-	ZVAL_COPY(&evcon->base, zbase);
+	php_event_base_zval_copy(&evcon->base, zbase);
 
 	if (zdns_base) {
 		ZVAL_COPY(&evcon->dns_base, zdns_base);

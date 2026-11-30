@@ -15,3 +15,5 @@ tests/79-dtor-http-connection-cb.phpt
 tests/81-listener-base-reference.phpt
 tests/82-listener-self-refcount.phpt
 tests/83-base-destroyed-before-event-at-shutdown.phpt
+tests/85-bufferevent-base-free-order.phpt
+tests/87-http-connection-base-free-order.phpt
