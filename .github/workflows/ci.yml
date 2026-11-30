@@ -27,6 +27,8 @@ jobs:
         include:
           - php: "8.5.2" # latest stable version for ASAN builds
             sanitizer: asan
+          - php: "8.5.2" # latest stable version for Valgrind runs (a few tests only)
+            sanitizer: valgrind
 
     container:
       image: php:${{ matrix.php }}-cli
@@ -36,6 +38,10 @@ jobs:
 
       - name: Install libevent and OpenSSL
         run: apt-get update && apt-get install -y libevent-dev libssl-dev
+
+      - name: Install Valgrind
+        if: matrix.sanitizer == 'valgrind'
+        run: apt-get install -y valgrind
 
       - name: Build and run tests
         env:

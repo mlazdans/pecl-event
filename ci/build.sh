@@ -9,6 +9,10 @@ case "${SANITIZER:-none}" in
         export CFLAGS="${CFLAGS:-} -fsanitize=address -fno-omit-frame-pointer -g -O0"
         export LDFLAGS="${LDFLAGS:-} -fsanitize=address"
         ;;
+    valgrind)
+        # Debug info for the line numbers in the Valgrind reports
+        export CFLAGS="${CFLAGS:-} -g -O0"
+        ;;
     *)
         echo "Unknown sanitizer: ${SANITIZER}" >&2
         exit 1

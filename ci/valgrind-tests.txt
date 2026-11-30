@@ -1,0 +1,17 @@
+# Tests run under Valgrind by the "valgrind" job (see ci/test.sh).
+#
+# ASAN can't see use-after-free bugs inside libevent (it is not instrumented), and they
+# don't crash on a plain Linux run. Valgrind reports accesses to freed memory.
+#
+# Add the tests of the object lifetime and of the shutdown order here. Keep the list short!
+# Valgrind is 20-50 times slower (don't add tests that run many requests, e.g. 77).
+tests/71-freed-native-state.phpt
+tests/74-issue-3-http-request-free.phpt
+tests/75-event-free-after-base-free.phpt
+tests/76-event-base-reference.phpt
+tests/79-dtor-event-cb.phpt
+tests/79-dtor-listener-cb.phpt
+tests/79-dtor-http-connection-cb.phpt
+tests/81-listener-base-reference.phpt
+tests/82-listener-self-refcount.phpt
+tests/83-base-destroyed-before-event-at-shutdown.phpt

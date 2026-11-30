@@ -172,7 +172,19 @@ Z_EVENT_X_FETCH_OBJ_DECL(http_req)
 /* Drops one reference to the EventBase object held by an event */
 static zend_always_inline void php_event_release_base(zend_object *base_obj)
 {
-	Z_EVENT_X_FETCH_OBJ(base, base_obj)->bound_events--;
+	php_event_base_t *b = Z_EVENT_X_FETCH_OBJ(base, base_obj);
+
+	b->bound_events--;
+
+	/* PHP's final sweep of the objects at shutdown frees them in reverse creation order,
+	 * ignoring the references, so the base object can be freed before the last object
+	 * bound to it. In that case php_event_base_free_obj() doesn't free the native base
+	 * but leaves it in `deferred`: free it here, with the last bound object. */
+	if (!b->bound_events && b->deferred && (OBJ_FLAGS(base_obj) & IS_OBJ_FREE_CALLED)) {
+		event_base_free(b->deferred);
+		b->deferred = NULL;
+	}
+
 	OBJ_RELEASE(base_obj);
 }
 

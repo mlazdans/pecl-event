@@ -13,6 +13,14 @@ services:
       dockerfile: Dockerfile-php8.5
       args:
         SANITIZER: asan
+  php85valgrindtest:
+    stdin_open: true
+    image: ruslanosmanov/pecl-event-php85-valgrind-test
+    build:
+      context: .
+      dockerfile: Dockerfile-php8.5
+      args:
+        SANITIZER: valgrind
   php81test:
     stdin_open: true
     image: ruslanosmanov/pecl-event-php81-test

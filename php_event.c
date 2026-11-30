@@ -251,13 +251,20 @@ static void php_event_base_free_obj(zend_object *object)/*{{{*/
 	PHP_EVENT_ASSERT(b);
 
 	if (!b->internal && b->base) {
-		event_base_loopexit(b->base, NULL);
-		event_base_free(b->base);
+		if (b->bound_events) {
+			/* Objects bound to the base are still alive: PHP's final sweep of the objects
+			 * ignores the references. The native base is freed with the last one,
+			 * see php_event_release_base() */
+			b->deferred = b->base;
+		} else {
+			event_base_loopexit(b->base, NULL);
+			event_base_free(b->base);
+		}
 		b->base = NULL;
 	}
 
-	/* All events bound to the base are freed by now */
-	if (b->deferred) {
+	/* All objects bound to the base are freed by now */
+	if (b->deferred && !b->bound_events) {
 		event_base_free(b->deferred);
 		b->deferred = NULL;
 	}
