@@ -104,6 +104,7 @@ enum {
 /* EventDnsBase object */
 typedef struct _php_event_dns_base_t {
 	struct evdns_base *dns_base;
+	zend_object       *base_obj;   /* EventBase the DNS base is bound to; keeps it alive */
 
 	PHP_EVENT_OBJECT_TAIL;
 } Z_EVENT_X_OBJ_T(dns_base);
