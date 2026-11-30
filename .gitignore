@@ -14,6 +14,7 @@ modules
 /tags
 tmp-php.ini
 /.ccls-cache/
+/compile_commands.json
 
 *.tgz
 *.in
