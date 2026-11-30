@@ -353,6 +353,7 @@ PHP_EVENT_METHOD(EventListener, __construct)
 	}
 
 	l->listener = listener;
+	php_event_bind_base_obj(&l->base_obj, zbase);
 	php_event_copy_zval(&l->data, zdata);
 	php_event_copy_callback(&l->cb, zcb);
 	ZVAL_COPY_VALUE(&l->self, zself);
@@ -388,6 +389,7 @@ PHP_EVENT_METHOD(EventListener, free)
 	if (l != NULL && l->listener != NULL) {
 		evconnlistener_free(l->listener);
 		l->listener = NULL;
+		php_event_unbind_base_obj(&l->base_obj);
 	}
 }/*}}}*/
 

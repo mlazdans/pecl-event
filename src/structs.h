@@ -107,6 +107,7 @@ typedef struct _php_event_dns_base_t {
 /* EventListener object */
 typedef struct _php_event_listener_t {
 	struct evconnlistener *listener;
+	zend_object           *base_obj;   /* EventBase the listener is bound to; keeps it alive */
 	zval                   self;       /* Object itself. For callbacks        */
 	zval                   data;       /* User custom data passed to callback */
 	php_event_callback_t   cb;         /* Accept callback                     */

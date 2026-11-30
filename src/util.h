@@ -179,28 +179,31 @@ static zend_always_inline void php_event_release_base(zend_object *base_obj)
 /* Binds the event to the EventBase object. The event holds a reference, so the
  * base is not destroyed before the event; libevent requires events to be freed
  * while their base is still alive. Rebinding to another base releases the old one. */
-static zend_always_inline void php_event_bind_base(php_event_t *e, zval *zbase)
+static zend_always_inline void php_event_bind_base_obj(zend_object **slot, zval *zbase)
 {
-	zend_object *old = e->base_obj;
+	zend_object *old = *slot;
 
-	e->base_obj = Z_OBJ_P(zbase);
-	GC_ADDREF(e->base_obj);
-	Z_EVENT_X_FETCH_OBJ(base, e->base_obj)->bound_events++;
+	*slot = Z_OBJ_P(zbase);
+	GC_ADDREF(*slot);
+	Z_EVENT_X_FETCH_OBJ(base, *slot)->bound_events++;
 	if (old) {
 		php_event_release_base(old);
 	}
 }
 
-/* Drops the event's reference to its EventBase, if any */
-static zend_always_inline void php_event_unbind_base(php_event_t *e)
+/* Drops the reference to the EventBase held in the slot, if any */
+static zend_always_inline void php_event_unbind_base_obj(zend_object **slot)
 {
-	if (e->base_obj) {
-		zend_object *base_obj = e->base_obj;
+	if (*slot) {
+		zend_object *base_obj = *slot;
 
-		e->base_obj = NULL;
+		*slot = NULL;
 		php_event_release_base(base_obj);
 	}
 }
+
+#define php_event_bind_base(e, zbase) php_event_bind_base_obj(&(e)->base_obj, (zbase))
+#define php_event_unbind_base(e)      php_event_unbind_base_obj(&(e)->base_obj)
 
 #ifdef HAVE_EVENT_OPENSSL_LIB
 Z_EVENT_X_FETCH_OBJ_DECL(ssl_context)

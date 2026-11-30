@@ -9,6 +9,7 @@
 - Fixed Event::set() with a different EventBase: the event stayed on its old base and the new EventBase object ended up sharing the old native base, which was then freed twice.
 - Fixed crashes at shutdown when a __destruct() runs the event loop: the callbacks of Event, EventListener, EventHttp, EventHttpConnection and EventHttpRequest were released before the native objects, so libevent could call a freed callback.
 - Fixed EventHttpConnection crashes: the close callback is no longer run when a connected EventHttpConnection is freed, and the object is no longer destroyed inside its own close callback.
+- An EventListener now keeps its EventBase alive until it is freed. This fixes a crash (seen on Windows) when the EventBase was destroyed before the EventListener.
 - Fixed EventListener::getSocketName() and EventUtil::getSocketName(): the address and port were not assigned to the by-reference arguments.
 - Fixed a leak of completed EventHttpRequest objects. libevent now frees the request when its callback returns, so an EventHttpRequest passed to EventHttpConnection::makeRequest() is usable only inside its callback; later method calls report an invalid request.
 

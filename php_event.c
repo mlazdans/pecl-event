@@ -360,6 +360,9 @@ static void php_event_listener_free_obj(zend_object *object)/*{{{*/
 	php_event_free_callback(&l->cb);
 	php_event_free_callback(&l->cb_err);
 
+	/* The listener uses the event base until it is freed */
+	php_event_unbind_base_obj(&l->base_obj);
+
 	zend_object_std_dtor(object);
 }/*}}}*/
 
