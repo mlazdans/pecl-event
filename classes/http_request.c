@@ -102,9 +102,6 @@ static void _req_handler(struct evhttp_request *req, void *arg)
 	fci.params = argv;
 	fci.param_count = 2;
 
-	/* Tell Libevent that we will free the request ourselves(evhttp_request_free in the free-storage handler)*/
-	/*evhttp_request_own(http_req->ptr);*/
-
 	if (zend_call_function(&fci, &http_req->cb.fci_cache) == SUCCESS) {
 		if (!Z_ISUNDEF(retval)) {
 			zval_ptr_dtor(&retval);
@@ -112,6 +109,10 @@ static void _req_handler(struct evhttp_request *req, void *arg)
 	} else {
 		php_error_docref(NULL, E_WARNING, "Failed to invoke http request handler");
 	}
+
+	/* Libevent frees the request as soon as this callback returns (the request is
+	 * not owned, see EventHttpRequest::__construct()): don't let the object use it */
+	http_req->ptr = NULL;
 
 	zval_ptr_dtor(&zcallable);
 
@@ -155,9 +156,6 @@ PHP_EVENT_METHOD(EventHttpRequest, __construct)
 	req = evhttp_request_new(_req_handler, (void *)http_req);
 	PHP_EVENT_ASSERT(req);
 
-	/* Tell Libevent that we will free the request ourselves(evhttp_request_free in the free-storage handler)
-	 * XXX Not sure if it's really needed here though. */
-	evhttp_request_own(req);
 	http_req->ptr = req;
 
 	ZVAL_COPY(&http_req->self, zself);

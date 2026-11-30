@@ -6,6 +6,14 @@
 - Windows: the test suite runs on Windows (patches by Martins Lazdans), and the Windows build is now checked in CI for PHP 8.3-8.5, NTS and TS.
 - Fixed a crash in EventBase::set() and Event::set() when called on a freed EventBase: they now throw an Error.
 - An Event now keeps its EventBase alive, and EventBase::free() releases the native base only after the last Event bound to it is freed. This fixes a crash (seen on Windows) when an Event outlived its freed EventBase.
+- Fixed Event::set() with a different EventBase: the event stayed on its old base and the new EventBase object ended up sharing the old native base, which was then freed twice.
+- Fixed crashes at shutdown when a __destruct() runs the event loop: the callbacks of Event, EventListener, EventHttp, EventHttpConnection and EventHttpRequest were released before the native objects, so libevent could call a freed callback.
+- Fixed EventHttpConnection crashes: the close callback is no longer run when a connected EventHttpConnection is freed, and the object is no longer destroyed inside its own close callback.
+- Fixed a use of a freed event base at shutdown: PHP frees the remaining objects in reverse creation order, which could free an EventBase before the Event or EventListener bound to it. The native base is now freed with the last of them.
+- An EventListener now keeps its EventBase alive until it is freed. This fixes a crash (seen on Windows) when the EventBase was destroyed before the EventListener.
+- Fixed EventListener::getSocketName() and EventUtil::getSocketName(): the address and port were not assigned to the by-reference arguments.
+- Fixed a leak of completed EventHttpRequest objects. libevent now frees the request when its callback returns, so an EventHttpRequest passed to EventHttpConnection::makeRequest() is usable only inside its callback; later method calls report an invalid request.
+- Fix premature destruction of EventListener. EventListener::__construct() saved its self zval without incrementing its refcount, but the dtor_obj handler released it anyway whenever the refcount was > 1. At shutdown, when the refcount was 0, the listener was destroyed, and if an "accept connection" callback would receive a destroyed listener, causing a crash.
 
 ## 3.2.0 (2026-10-24)
 

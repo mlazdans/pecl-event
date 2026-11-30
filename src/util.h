@@ -172,35 +172,50 @@ Z_EVENT_X_FETCH_OBJ_DECL(http_req)
 /* Drops one reference to the EventBase object held by an event */
 static zend_always_inline void php_event_release_base(zend_object *base_obj)
 {
-	Z_EVENT_X_FETCH_OBJ(base, base_obj)->bound_events--;
+	php_event_base_t *b = Z_EVENT_X_FETCH_OBJ(base, base_obj);
+
+	b->bound_events--;
+
+	/* PHP's final sweep of the objects at shutdown frees them in reverse creation order,
+	 * ignoring the references, so the base object can be freed before the last object
+	 * bound to it. In that case php_event_base_free_obj() doesn't free the native base
+	 * but leaves it in `deferred`: free it here, with the last bound object. */
+	if (!b->bound_events && b->deferred && (OBJ_FLAGS(base_obj) & IS_OBJ_FREE_CALLED)) {
+		event_base_free(b->deferred);
+		b->deferred = NULL;
+	}
+
 	OBJ_RELEASE(base_obj);
 }
 
 /* Binds the event to the EventBase object. The event holds a reference, so the
  * base is not destroyed before the event; libevent requires events to be freed
  * while their base is still alive. Rebinding to another base releases the old one. */
-static zend_always_inline void php_event_bind_base(php_event_t *e, zval *zbase)
+static zend_always_inline void php_event_bind_base_obj(zend_object **slot, zval *zbase)
 {
-	zend_object *old = e->base_obj;
+	zend_object *old = *slot;
 
-	e->base_obj = Z_OBJ_P(zbase);
-	GC_ADDREF(e->base_obj);
-	Z_EVENT_X_FETCH_OBJ(base, e->base_obj)->bound_events++;
+	*slot = Z_OBJ_P(zbase);
+	GC_ADDREF(*slot);
+	Z_EVENT_X_FETCH_OBJ(base, *slot)->bound_events++;
 	if (old) {
 		php_event_release_base(old);
 	}
 }
 
-/* Drops the event's reference to its EventBase, if any */
-static zend_always_inline void php_event_unbind_base(php_event_t *e)
+/* Drops the reference to the EventBase held in the slot, if any */
+static zend_always_inline void php_event_unbind_base_obj(zend_object **slot)
 {
-	if (e->base_obj) {
-		zend_object *base_obj = e->base_obj;
+	if (*slot) {
+		zend_object *base_obj = *slot;
 
-		e->base_obj = NULL;
+		*slot = NULL;
 		php_event_release_base(base_obj);
 	}
 }
+
+#define php_event_bind_base(e, zbase) php_event_bind_base_obj(&(e)->base_obj, (zbase))
+#define php_event_unbind_base(e)      php_event_unbind_base_obj(&(e)->base_obj)
 
 #ifdef HAVE_EVENT_OPENSSL_LIB
 Z_EVENT_X_FETCH_OBJ_DECL(ssl_context)
