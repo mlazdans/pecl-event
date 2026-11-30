@@ -43,9 +43,9 @@ class EventBase {
 }
 
 class Event {
-    public function __construct(EventBase $base, mixed $fd, int $what, callable $cb, ?mixed $arg = null) {}
+    public function __construct(EventBase $base, mixed $fd, int $what, callable $cb, mixed $arg = null) {}
     public function free(): void {}
-    public function set(EventBase $base, mixed $fd, int $what = null, ?callable $cb = null, ?mixed $arg = null): bool {}
+    public function set(EventBase $base, mixed $fd, int $what = null, ?callable $cb = null, mixed $arg = null): bool {}
     public static function getSupportedMethods(): array {}
     public function add(float $timeout = -1): bool {}
     public function del(): bool{}
@@ -54,9 +54,9 @@ class Event {
 #if LIBEVENT_VERSION_NUMBER >= 0x02010200
     public function removeTimer(): bool {}
 #endif
-    public static function timer(EventBase $base, callable $cb, ?mixed $arg = null): Event {}
-    public function setTimer(EventBase $base, callable $cb, ?mixed $arg = null): bool {}
-    public static function signal(EventBase $base, int $signum, callable $cb, ?mixed $arg = null): Event {}
+    public static function timer(EventBase $base, callable $cb, mixed $arg = null): Event {}
+    public function setTimer(EventBase $base, callable $cb, mixed $arg = null): bool {}
+    public static function signal(EventBase $base, int $signum, callable $cb, mixed $arg = null): Event {}
     /**
      * @alias @PHP_EVENT_ALIAS_PREFIX@Event::add
     */
@@ -97,7 +97,7 @@ class EventHttpConnection {
     final public function __sleep() : array {}
     final public function __wakeup() : void {}
     public function getBase() : EventBase|false {}
-    public function getPeer(?mixed &$address, ?mixed &$port) : void {}
+    public function getPeer(mixed &$address, mixed &$port) : void {}
     public function setLocalAddress(string $address) : void {}
     public function setLocalPort(int $port) : void {}
     public function setTimeout(int $timeout) : void {}
@@ -105,7 +105,7 @@ class EventHttpConnection {
     public function setMaxBodySize(int $max_size) : void {}
     public function setRetries(int $retries) : void {}
     public function makeRequest(EventHttpRequest $req, int $type, string $uri) : ?bool {}
-    public function setCloseCallback(callable $callback, ?mixed $data = null) : void {}
+    public function setCloseCallback(callable $callback, mixed $data = null) : void {}
 }
 
 class EventHttp {
@@ -118,8 +118,8 @@ class EventHttp {
     final public function __wakeup() : void {}
 	public function accept(mixed $socket): bool {}
 	public function bind(string $address, int $port): bool {}
-	public function setCallback(string $path, callable $cb, ?mixed $arg = null): bool {}
-	public function setDefaultCallback(callable $cb, ?mixed $arg = null): void {}
+	public function setCallback(string $path, callable $cb, mixed $arg = null): bool {}
+	public function setDefaultCallback(callable $cb, mixed $arg = null): void {}
 	public function setAllowedMethods(int $methods): void {}
 	public function setMaxBodySize(int $value): void {}
 	public function setMaxHeadersSize(int $value): void {}
@@ -130,7 +130,7 @@ class EventHttp {
 
 class EventHttpRequest {
 
-	public function __construct(callable $callback, ?mixed $data = null) {}
+	public function __construct(callable $callback, mixed $data = null) {}
     final public function __sleep() : array {}
     final public function __wakeup() : void {}
     public function free(): void {}
@@ -160,18 +160,18 @@ class EventHttpRequest {
 }
 
 class EventListener {
-    public function __construct(EventBase $base, callable $cb, ?mixed $data, int $flags, int $backlog, mixed $target) {}
+    public function __construct(EventBase $base, callable $cb, mixed $data, int $flags, int $backlog, mixed $target) {}
     final public function __sleep() : array {}
     final public function __wakeup() : void {}
     public function free(): void {}
     public function enable(): bool {}
     public function disable(): bool {}
-    public function setCallback(callable $cb, ?mixed $arg = null): void {}
+    public function setCallback(callable $cb, mixed $arg = null): void {}
     public function setErrorCallback(callable $cb): void {}
 #if LIBEVENT_VERSION_NUMBER >= 0x02000300
     public function getBase(): EventBase {}
 #endif
-    public function getSocketName(?mixed &$address, ?mixed &$port): bool {}
+    public function getSocketName(mixed &$address, mixed &$port): bool {}
 }
 
 #endif
@@ -179,11 +179,11 @@ class EventListener {
 class EventUtil {
     private function __construct() {}
     public static function getLastSocketErrno(?\Socket $socket = null): int|false {}
-    public static function getLastSocketError(?mixed $socket = null): string|false {}
+    public static function getLastSocketError(mixed $socket = null): string|false {}
 #ifdef HAVE_EVENT_OPENSSL_LIB
 	public static function sslRandPoll(): bool {}
 #endif
-	public static function getSocketName(mixed $socket, ?mixed &$address, ?mixed &$port = null): bool {}
+	public static function getSocketName(mixed $socket, mixed &$address, mixed &$port = null): bool {}
 	public static function getSocketFd(mixed $socket): int {}
 	public static function setSocketOption(mixed $socket, int $level, int $optname, mixed $optval): bool {}
 #ifdef PHP_EVENT_SOCKETS_SUPPORT
@@ -217,8 +217,8 @@ class EventBuffer {
 }
 
 class EventBufferEvent {
-    public function __construct(EventBase $base, ?mixed $socket = null, int $options = 0,
-        ?callable $readcb = null, ?callable $writecb = null, ?callable $eventcb = null, ?mixed $arg = null) {}
+    public function __construct(EventBase $base, mixed $socket = null, int $options = 0,
+        ?callable $readcb = null, ?callable $writecb = null, ?callable $eventcb = null, mixed $arg = null) {}
     public function free(): void {}
     public function close(): void {}
     public function connect(string $addr): bool {}
@@ -228,7 +228,7 @@ class EventBufferEvent {
     public function connectHost(mixed $unused, string $hostname, int $port, int $family = EventUtil::AF_UNSPEC): bool {}
 #endif
     public function getDnsErrorString(): string {}
-    public function setCallbacks(?callable $readcb, ?callable $writecb, ?callable $eventcb, ?mixed $arg = null): void {}
+    public function setCallbacks(?callable $readcb, ?callable $writecb, ?callable $eventcb, mixed $arg = null): void {}
     public function enable(int $events): bool {}
     public function disable(int $events): bool {}
     public function getEnabled(): int {}
