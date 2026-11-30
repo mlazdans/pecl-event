@@ -2,7 +2,9 @@ name: CI
 
 on:
   push:
-    branches: ["**"]
+    # Branches with a pull request are covered by the pull_request event;
+    # running on both would duplicate every job
+    branches: [master]
   pull_request:
   workflow_call:
 
