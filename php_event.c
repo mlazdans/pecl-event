@@ -345,6 +345,9 @@ static void php_event_dns_base_free_obj(zend_object *object)/*{{{*/
 		dnsb->dns_base = NULL;
 	}
 
+	/* The DNS base uses the event base until it is freed */
+	php_event_unbind_base_obj(&dnsb->base_obj);
+
 	zend_object_std_dtor(object);
 }/*}}}*/
 

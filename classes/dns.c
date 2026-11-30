@@ -88,6 +88,9 @@ PHP_EVENT_METHOD(EventDnsBase, __construct)
 
 	if (dnsb != NULL) {
 		dnsb->dns_base = evdns_base_new(base->base, flags);
+		if (dnsb->dns_base) {
+			php_event_bind_base_obj(&dnsb->base_obj, zbase);
+		}
 	}
 }
 /* }}} */
