@@ -9,6 +9,9 @@ platforms, kindly inform me.
 PRELIMINARIES
 -------------
 
+The event extension requires PHP 8.1 or later. Support for PHP 5 and 7 was
+discontinued in version 4.0.0; use an older release for those versions.
+
 The event extension supports libevent version 2.0 and later. It requires the
 installation of at least the `libevent_core.so` library. For additional
 functions, the `libevent_extra.so` library is also necessary. However, starting
