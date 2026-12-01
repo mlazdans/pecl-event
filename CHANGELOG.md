@@ -1,3 +1,7 @@
+## 4.0.2
+
+- Fixed #12: use auto-assigned ports in remaining tests (4.0.1 fixed this only partially)
+
 ## 4.0.1
 
 - Fixed #12: use auto-assigned ports in tests instead of PID-derived ones

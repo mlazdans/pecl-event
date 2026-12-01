@@ -35,7 +35,7 @@
   <date>2026-12-01</date>
   <!-- {{{ Current version -->
   <version>
-    <release>4.0.1</release>
+    <release>4.0.2</release>
     <api>4.0.1</api>
   </version>
   <stability>
@@ -44,11 +44,7 @@
   </stability>
   <license uri="http://www.php.net/license">PHP</license>
   <notes>
-      - Fixed #12: use auto-assigned ports in tests instead of PID-derived ones
-      - Added PHP 8.6 to the Windows CI matrix
-      - Fixed #13 failure on big endian (using Remi Collet's patch)
-      - Fixed #12: tests failed due to PID-derived ports
-      - Fixed composer.json to require PHP versions 8.1 or newer
+      - Fixed #12: use auto-assigned ports in remaining tests (4.0.1 fixed this only partially)
   </notes>
   <!-- }}} -->
   <!-- {{{ Contents -->
@@ -204,6 +200,22 @@
   </extsrcrelease>
   <!-- {{{ changelog -->
   <changelog>
+    <!--{{{ 4.0.2 -->
+    <release>
+      <version>
+        <release>4.0.2</release>
+        <api>4.0.1</api>
+      </version>
+      <stability>
+        <release>stable</release>
+        <api>stable</api>
+      </stability>
+      <license uri="http://www.php.net/license">PHP</license>
+      <notes>
+          - Fixed #12: use auto-assigned ports in remaining tests (4.0.1 fixed this only partially)
+      </notes>
+    </release>
+    <!--}}}-->
     <!--{{{ 4.0.1 -->
     <release>
       <version>
