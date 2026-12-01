@@ -1,3 +1,11 @@
+## 4.0.1
+
+- Fixed #12: use auto-assigned ports in tests instead of PID-derived ones
+- Added PHP 8.6 to the Windows CI matrix
+- Fixed #13 failure on big endian (using Remi Collet's patch)
+- Fixed #12: tests failed due to PID-derived ports
+- Fixed composer.json to require PHP versions 8.1 or newer
+
 ## 4.0.0
 
 - Discontinued support for PHP 5 and 7: PHP 8.1 or later is required. The sources moved from the php8/ subdirectory to the package root; use an older release for PHP 5 and 7.
