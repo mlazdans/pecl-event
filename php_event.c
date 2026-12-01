@@ -128,8 +128,7 @@ static void free_prop_handler(zval *el)/*{{{*/
 
 static void php_event_event_dtor_obj(zend_object *object)/*{{{*/
 {
-	Z_EVENT_X_OBJ_T(event) *intern = Z_EVENT_X_FETCH_OBJ(event, object);
-	PHP_EVENT_ASSERT(intern);
+	PHP_EVENT_ASSERT(Z_EVENT_X_FETCH_OBJ(event, object));
 
 	zend_objects_destroy_object(object);
 }/*}}}*/
@@ -475,8 +474,7 @@ static void php_event_dns_base_dtor_obj(zend_object *object)/*{{{*/
 
 static void php_event_listener_dtor_obj(zend_object *object)/*{{{*/
 {
-	Z_EVENT_X_OBJ_T(listener) *intern = Z_EVENT_X_FETCH_OBJ(listener, object);
-	PHP_EVENT_ASSERT(intern);
+	PHP_EVENT_ASSERT(Z_EVENT_X_FETCH_OBJ(listener, object));
 
 	/* intern->self is not released here: EventListener::__construct() stores $this
 	 * without taking a reference, and the accept callback keeps passing it to the
