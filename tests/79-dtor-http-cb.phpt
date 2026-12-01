@@ -7,12 +7,13 @@ if (!class_exists('EventHttp')) die("skip Event extra functions are disabled");
 --FILE--
 <?php
 (function () {
-	$port = 20000 + ((getmypid() + 1) % 20000);
+	$srv = stream_socket_server('tcp://127.0.0.1:0'); // kernel picks a free port
+	$port = (int)substr(strrchr(stream_socket_get_name($srv, false), ':'), 1);
 	$base = new EventBase();
 	$x = str_repeat('x', 100);
 
 	$http = new EventHttp($base);
-	$http->bind('127.0.0.1', $port);
+	$http->accept($srv);
 	$http->setDefaultCallback(function () use ($x) {
 		if (strlen($x) !== 100) echo "freed callback called\n";
 	});
@@ -31,7 +32,7 @@ if (!class_exists('EventHttp')) die("skip Event extra functions are disabled");
 	};
 
 	// Reference cycle keeps both alive until the shutdown destructors
-	$keep = [$http, $flusher];
+	$keep = [$http, $flusher, $srv];
 	$keep[] = &$keep;
 })();
 echo "end\n";

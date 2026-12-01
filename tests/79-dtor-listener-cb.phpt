@@ -7,13 +7,13 @@ if (!class_exists('EventListener')) die("skip Event extra functions are disabled
 --FILE--
 <?php
 (function () {
-	$port = 20000 + (getmypid() % 20000);
 	$base = new EventBase();
 	$x = str_repeat('x', 100);
 
 	$listener = new EventListener($base, function () use ($x) {
 		if (strlen($x) !== 100) echo "freed callback called\n";
-	}, null, EventListener::OPT_REUSEABLE, -1, "127.0.0.1:$port");
+	}, null, EventListener::OPT_REUSEABLE, -1, "127.0.0.1:0");
+	$listener->getSocketName($addr, $port);
 
 	// Created after $listener, so at shutdown its destructor runs after the EventListener's
 	$flusher = new class($base, $port) {

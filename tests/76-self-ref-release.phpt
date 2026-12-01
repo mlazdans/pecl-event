@@ -14,7 +14,8 @@ $connClass     = EVENT_NS . '\\EventHttpConnection';
 $reqClass      = EVENT_NS . '\\EventHttpRequest';
 
 $host = '127.0.0.1';
-$port = 20000 + ((getmypid() + 7) % 20000);
+$srv = stream_socket_server('tcp://127.0.0.1:0'); // kernel picks a free port
+$port = (int)substr(strrchr(stream_socket_get_name($srv, false), ':'), 1);
 
 $base = new $baseClass();
 
@@ -38,7 +39,7 @@ $http->setDefaultCallback(function ($req) use (&$keep) {
 	$keep[] = $req->getBufferEvent();
 	$req->sendReply(200, 'OK');
 });
-$http->bind($host, $port);
+$http->accept($srv);
 
 $conn = new $connClass($base, null, $host, $port);
 $keep[] = $conn;

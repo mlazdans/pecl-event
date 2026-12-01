@@ -12,12 +12,12 @@ $GLOBALS['callbacks'] = 0;
 	$baseClass     = EVENT_NS . '\\EventBase';
 	$listenerClass = EVENT_NS . '\\EventListener';
 
-	$port = 20000 + ((getmypid() + 4) % 20000);
 	$base = new $baseClass();
 
 	$listener = new $listenerClass($base, function () {
 		$GLOBALS['callbacks']++;
-	}, null, $listenerClass::OPT_CLOSE_ON_FREE | $listenerClass::OPT_REUSEABLE, -1, "127.0.0.1:$port");
+	}, null, $listenerClass::OPT_CLOSE_ON_FREE | $listenerClass::OPT_REUSEABLE, -1, "127.0.0.1:0");
+	$listener->getSocketName($addr, $port);
 
 	// Created after $listener, so at shutdown its destructor runs after the listener's
 	$flusher = new class($base, $port) {
