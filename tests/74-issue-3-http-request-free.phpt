@@ -43,14 +43,15 @@ function _callback_timer() {
 $inc = 0;
 $replies = 0;
 $host = '127.0.0.1';
-$port = 20000 + (getmypid() % 20000);
+$srv = stream_socket_server('tcp://127.0.0.1:0'); // kernel picks a free port
+$port = (int)substr(strrchr(stream_socket_get_name($srv, false), ':'), 1);
 
 $base = new $eventBaseClass();
 
 $http = new $eventHttpClass($base);
 $http->setAllowedMethods($eventHttpRequestClass::CMD_GET);
 $http->setDefaultCallback('_callback_server');
-$http->bind($host, $port);
+$http->accept($srv);
 
 $timer = $eventClass::timer($base, '_callback_timer');
 $timer->addTimer(0.1);

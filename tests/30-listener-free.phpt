@@ -8,7 +8,7 @@ if (!class_exists("EventListener")) die("skip Event extra functions are disabled
 --FILE--
 <?php
 $base = new EventBase();
-$listener = new EventListener($base, function() {}, null, 0, -1, '0.0.0.0:9898');
+$listener = new EventListener($base, function() {}, null, 0, -1, '127.0.0.1:0');
 var_dump($listener->fd);
 // Multiple calls to free() shouldn't break things.
 $listener->free();
