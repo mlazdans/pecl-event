@@ -324,6 +324,7 @@ PHP_EVENT_METHOD(Event, set)
 	zend_fcall_info   fci = {0};
 	zend_fcall_info_cache fci_cache;
 	zval             *zarg   = NULL;
+	short             whatshort;
 
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "Oz!|lf!z!",
 				&zbase, php_event_base_ce, &pzfd,
@@ -388,13 +389,14 @@ PHP_EVENT_METHOD(Event, set)
 		ZVAL_COPY(&e->data, zarg);
 	}
 
+	whatshort = (short)what;
 	event_get_assignment(e->event, NULL /* the new base is b->base */,
 			(pzfd ? NULL : &fd),
-			(short *) (what == -1 ? &what : NULL),
+			(whatshort == -1 ? &whatshort : NULL),
 			NULL /* ignore old callback */ ,
 			NULL /* ignore old callback argument */);
 
-	if (event_assign(e->event, b->base, fd, what, event_cb, (void *)e)) {
+	if (event_assign(e->event, b->base, fd, whatshort, event_cb, (void *)e)) {
 		RETURN_FALSE;
 	}
 	php_event_bind_base(e, zbase);
