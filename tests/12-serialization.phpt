@@ -13,7 +13,7 @@ $eventHttpRequestClass = EVENT_NS . '\\EventHttpRequest';
 $eventSslContextClass = EVENT_NS . '\\EventSslContext';
 
 $base = new $eventBaseClass();
-$listener = new $eventListenerClass($base, function () { }, null, 0, -1, '0.0.0.0:12345');
+$listener = new $eventListenerClass($base, function () { }, null, 0, -1, '127.0.0.1:0');
 
 $http = new $eventHttpClass($base);
 $http_request = new $eventHttpRequestClass(function () {});
