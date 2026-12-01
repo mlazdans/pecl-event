@@ -7,7 +7,8 @@ if (!class_exists('EventHttpConnection')) die("skip Event extra functions are di
 --FILE--
 <?php
 (function () {
-	$port = 20000 + ((getmypid() + 3) % 20000);
+	$srv = stream_socket_server('tcp://127.0.0.1:0'); // kernel picks a free port
+	$port = (int)substr(strrchr(stream_socket_get_name($srv, false), ':'), 1);
 	$base = new EventBase();
 	$x = str_repeat('x', 100);
 
@@ -29,14 +30,14 @@ if (!class_exists('EventHttpConnection')) die("skip Event extra functions are di
 
 	// Created after $flusher, so their callbacks are still alive during the loop
 	$http = new EventHttp($base);
-	$http->bind('127.0.0.1', $port);
+	$http->accept($srv);
 	$http->setDefaultCallback(fn($req) => $req->sendReply(200, 'OK'));
 	$req = new EventHttpRequest(function () {});
 	$req->addHeader('Connection', 'close', EventHttpRequest::OUTPUT_HEADER); // server closes, fires $conn close callback
 	$conn->makeRequest($req, EventHttpRequest::CMD_GET, '/');
 
 	// Reference cycle keeps everything alive until the shutdown destructors
-	$keep = [$conn, $flusher, $http, $req];
+	$keep = [$conn, $flusher, $http, $req, $srv];
 	$keep[] = &$keep;
 })();
 echo "end\n";
